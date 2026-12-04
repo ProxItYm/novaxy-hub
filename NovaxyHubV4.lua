@@ -29,8 +29,8 @@ local TeleportService = game:GetService("TeleportService")
 local LocalPlayer = Players.LocalPlayer
 local env = (getgenv and getgenv()) or _G
 
-local WINDOW_W, WINDOW_H = 672, 430
-local STAGE_SCALE = 0.86
+local WINDOW_W, WINDOW_H = 780, 500
+local STAGE_SCALE = 1
 
 if env.NovaxyHub and env.NovaxyHub.Unload then
     pcall(env.NovaxyHub.Unload)
@@ -1594,27 +1594,25 @@ SettingsScroll.CanvasSize = UDim2.new(0, 0, 0, settingsY)
 --============================================================================
 
 local GAMES = {
-    {
-        id = "slap",
-        name = "Slap Battles",
-        blurb = "Aura, island teleports and the combat toolkit.",
-        mark = "SB",
-        color = Color3.fromRGB(150, 66, 235),
-    },
-    {
-        id = "universal",
-        name = "Universal",
-        blurb = "Movement, ESP and utility for any Roblox game.",
-        mark = "U",
-        color = Color3.fromRGB(58, 96, 225),
-    },
+    { id = "slap", name = "Slap Battles", sub = "15 features", mark = "SB", color = Color3.fromRGB(150, 66, 235), available = true },
+    { id = "universal", name = "Universal", sub = "8 features", mark = "U", color = Color3.fromRGB(58, 96, 225), available = true },
+    { name = "Blox Fruits", sub = "Coming soon", mark = "BF", color = Color3.fromRGB(120, 60, 200) },
+    { name = "Pet Simulator 99", sub = "Coming soon", mark = "PS", color = Color3.fromRGB(140, 80, 220) },
+    { name = "Da Hood", sub = "Coming soon", mark = "DH", color = Color3.fromRGB(160, 55, 70) },
+    { name = "Jailbreak", sub = "Coming soon", mark = "JB", color = Color3.fromRGB(200, 120, 60) },
+    { name = "MM2", sub = "Coming soon", mark = "MM", color = Color3.fromRGB(110, 90, 220) },
+    { name = "Arsenal", sub = "Coming soon", mark = "AR", color = Color3.fromRGB(70, 110, 220) },
+    { name = "Sol's RNG", sub = "Coming soon", mark = "SR", color = Color3.fromRGB(140, 70, 230) },
+    { name = "Blade Ball", sub = "Coming soon", mark = "BB", color = Color3.fromRGB(190, 45, 80) },
+    { name = "Tower Defense X", sub = "Coming soon", mark = "TD", color = Color3.fromRGB(60, 140, 150) },
+    { name = "Doors", sub = "Coming soon", mark = "DR", color = Color3.fromRGB(90, 90, 120) },
 }
 
 local Picker = new("Frame", {
     Name = "GamePicker",
     Size = UDim2.fromScale(1, 1),
     BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-    BackgroundTransparency = 0.5,
+    BackgroundTransparency = 0.55,
     BorderSizePixel = 0,
     Visible = false,
     ZIndex = 60,
@@ -1629,64 +1627,172 @@ new("TextButton", {
 
 local PickerPanel = new("Frame", {
     Name = "GamePickerPanel",
-    Size = UDim2.fromOffset(620, 320),
+    Size = UDim2.fromOffset(744, 476),
     Position = UDim2.new(0.5, 0, 0.5, 0),
     AnchorPoint = Vector2.new(0.5, 0.5),
-    BackgroundColor3 = Theme.panel,
+    BackgroundColor3 = Color3.fromRGB(13, 11, 19),
     BorderSizePixel = 0,
+    ClipsDescendants = true,
     ZIndex = 62,
 }, Picker)
-corner(PickerPanel, 16)
-stroke(PickerPanel, Theme.accent, 1, 0.6)
+corner(PickerPanel, 18)
+stroke(PickerPanel, Color3.fromRGB(96, 60, 160), 1, 0.35)
 local PickerScale = new("UIScale", { Scale = 1 }, PickerPanel)
 
+local HeaderBar = new("Frame", {
+    Size = UDim2.new(1, 0, 0, 92),
+    BackgroundTransparency = 1,
+    ZIndex = 63,
+}, PickerPanel)
+new("Frame", {
+    Size = UDim2.new(1, 0, 0, 1),
+    Position = UDim2.new(0, 0, 1, -1),
+    BackgroundColor3 = Color3.fromRGB(46, 38, 66),
+    BorderSizePixel = 0,
+    ZIndex = 63,
+}, HeaderBar)
+
+local pad = new("Frame", {
+    Size = UDim2.fromOffset(40, 26),
+    Position = UDim2.fromOffset(24, 32),
+    BackgroundTransparency = 1,
+    ZIndex = 64,
+}, HeaderBar)
+local padBody = new("Frame", {
+    Size = UDim2.fromOffset(40, 26),
+    BackgroundColor3 = Color3.fromRGB(24, 18, 38),
+    BorderSizePixel = 0,
+    ZIndex = 64,
+}, pad)
+corner(padBody, 7)
+stroke(padBody, Theme.accent, 2, 0)
+new("Frame", { Size = UDim2.fromOffset(10, 2), Position = UDim2.fromOffset(9, 12), BackgroundColor3 = Theme.accent, BorderSizePixel = 0, ZIndex = 65 }, padBody)
+new("Frame", { Size = UDim2.fromOffset(2, 10), Position = UDim2.fromOffset(13, 8), BackgroundColor3 = Theme.accent, BorderSizePixel = 0, ZIndex = 65 }, padBody)
+local dotA = new("Frame", { Size = UDim2.fromOffset(3, 3), Position = UDim2.fromOffset(27, 10), BackgroundColor3 = Theme.accent, BorderSizePixel = 0, ZIndex = 65 }, padBody)
+corner(dotA, 2)
+local dotB = new("Frame", { Size = UDim2.fromOffset(3, 3), Position = UDim2.fromOffset(23, 15), BackgroundColor3 = Theme.accent, BorderSizePixel = 0, ZIndex = 65 }, padBody)
+corner(dotB, 2)
+
 new("TextLabel", {
-    Size = UDim2.fromOffset(320, 24),
-    Position = UDim2.fromOffset(22, 16),
+    Size = UDim2.fromOffset(320, 28),
+    Position = UDim2.fromOffset(80, 18),
     BackgroundTransparency = 1,
     Font = Enum.Font.GothamBold,
-    TextSize = 16,
+    TextSize = 24,
     TextColor3 = Theme.text,
     TextXAlignment = Enum.TextXAlignment.Left,
-    Text = "Select a game",
-    ZIndex = 63,
-}, PickerPanel)
+    Text = "Select Game",
+    ZIndex = 64,
+}, HeaderBar)
 new("TextLabel", {
-    Size = UDim2.fromOffset(520, 16),
-    Position = UDim2.fromOffset(22, 44),
+    Size = UDim2.fromOffset(420, 16),
+    Position = UDim2.fromOffset(80, 52),
     BackgroundTransparency = 1,
     Font = Enum.Font.Gotham,
-    TextSize = 10,
-    TextColor3 = Theme.dim,
-    TextXAlignment = Enum.TextXAlignment.Left,
-    Text = "Pick the game you want scripts for.",
-    ZIndex = 63,
-}, PickerPanel)
-
-local CancelPick = new("TextButton", {
-    Size = UDim2.fromOffset(90, 28),
-    Position = UDim2.new(1, -112, 1, -42),
-    BackgroundColor3 = Theme.panel2,
-    AutoButtonColor = false,
-    Font = Enum.Font.GothamMedium,
-    TextSize = 11,
+    TextSize = 12,
     TextColor3 = Theme.sub,
-    Text = "Cancel",
-    Visible = false,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    Text = "Choose a game to load scripts for.",
+    ZIndex = 64,
+}, HeaderBar)
+
+local SearchWrap = new("Frame", {
+    Name = "GameSearch",
+    Size = UDim2.fromOffset(240, 36),
+    Position = UDim2.new(1, -330, 0, 28),
+    BackgroundColor3 = Color3.fromRGB(23, 20, 32),
+    BorderSizePixel = 0,
+    ZIndex = 64,
+}, HeaderBar)
+corner(SearchWrap, 10)
+local searchStroke = stroke(SearchWrap, Color3.fromRGB(52, 46, 70), 1, 0.2)
+local SearchIcon = new("Frame", {
+    Size = UDim2.fromOffset(10, 10),
+    Position = UDim2.fromOffset(12, 12),
+    BackgroundTransparency = 1,
+    ZIndex = 65,
+}, SearchWrap)
+corner(SearchIcon, 5)
+stroke(SearchIcon, Theme.dim, 1.5, 0)
+new("Frame", { Size = UDim2.fromOffset(5, 1.5), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = Theme.dim, BorderSizePixel = 0, Rotation = 45, ZIndex = 65 }, SearchIcon)
+
+local SearchBox = new("TextBox", {
+    Size = UDim2.new(1, -40, 1, 0),
+    Position = UDim2.fromOffset(30, 0),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.Gotham,
+    TextSize = 12,
+    TextColor3 = Theme.text,
+    PlaceholderText = "Search games...",
+    PlaceholderColor3 = Theme.dim,
+    Text = "",
+    ClearTextOnFocus = false,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 65,
+}, SearchWrap)
+
+local ClosePick = new("TextButton", {
+    Name = "GamePickerClose",
+    Size = UDim2.fromOffset(32, 32),
+    Position = UDim2.new(1, -48, 0, 30),
+    BackgroundColor3 = Color3.fromRGB(30, 25, 42),
+    AutoButtonColor = false,
+    Text = "",
+    ZIndex = 64,
+}, HeaderBar)
+corner(ClosePick, 9)
+local cx1 = new("Frame", { Size = UDim2.fromOffset(12, 2), Position = UDim2.new(0.5, -6, 0.5, -1), BackgroundColor3 = Theme.sub, BorderSizePixel = 0, Rotation = 45, ZIndex = 65 }, ClosePick)
+local cx2 = new("Frame", { Size = UDim2.fromOffset(12, 2), Position = UDim2.new(0.5, -6, 0.5, -1), BackgroundColor3 = Theme.sub, BorderSizePixel = 0, Rotation = -45, ZIndex = 65 }, ClosePick)
+ClosePick.MouseEnter:Connect(function()
+    play(ClosePick, 0.15, { BackgroundColor3 = Color3.fromRGB(160, 48, 70) })
+    play(cx1, 0.15, { BackgroundColor3 = Theme.text })
+    play(cx2, 0.15, { BackgroundColor3 = Theme.text })
+end)
+ClosePick.MouseLeave:Connect(function()
+    play(ClosePick, 0.2, { BackgroundColor3 = Color3.fromRGB(30, 25, 42) })
+    play(cx1, 0.2, { BackgroundColor3 = Theme.sub })
+    play(cx2, 0.2, { BackgroundColor3 = Theme.sub })
+end)
+ClosePick.MouseButton1Click:Connect(function()
+    Picker.Visible = false
+end)
+
+local GridScroll = new("ScrollingFrame", {
+    Name = "GameGrid",
+    Size = UDim2.new(1, -36, 1, -118),
+    Position = UDim2.fromOffset(18, 104),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    ScrollBarThickness = 4,
+    ScrollBarImageColor3 = Theme.accent,
+    ScrollBarImageTransparency = 0.25,
+    ClipsDescendants = true,
     ZIndex = 63,
 }, PickerPanel)
-corner(CancelPick, 7)
-CancelPick.MouseEnter:Connect(function()
-    play(CancelPick, 0.15, { BackgroundColor3 = Theme.deep, TextColor3 = Theme.text })
-end)
-CancelPick.MouseLeave:Connect(function()
-    play(CancelPick, 0.2, { BackgroundColor3 = Theme.panel2, TextColor3 = Theme.sub })
-end)
-CancelPick.MouseButton1Click:Connect(function()
-    if currentGameId then
-        Picker.Visible = false
+local GridInner = new("Frame", {
+    Size = UDim2.new(1, 0, 0, 0),
+    BackgroundTransparency = 1,
+    ZIndex = 63,
+}, GridScroll)
+
+local cards = {}
+
+local function layoutCards()
+    local visible = 0
+    for _, entry in ipairs(cards) do
+        if entry.card.Visible then
+            local col = visible % 3
+            local row = math.floor(visible / 3)
+            entry.card.Position = UDim2.fromOffset(col * 236, row * 116)
+            visible += 1
+        end
     end
-end)
+    local rows = math.ceil(visible / 3)
+    local height = math.max(rows * 116 - 12, 0)
+    GridInner.Size = UDim2.new(1, 0, 0, height)
+    GridScroll.CanvasSize = UDim2.new(0, 0, 0, height)
+end
 
 local function applyGame()
     local chosen
@@ -1716,45 +1822,71 @@ local function chooseGame(id)
     switchPage("Scripts")
 end
 
+local function selectCard(entry)
+    if entry.available then
+        chooseGame(entry.id)
+    else
+        notify("Not available", entry.name .. " isn't supported yet.", "warn")
+    end
+end
+
 for index, entry in ipairs(GAMES) do
-    local cardX = 22 + (index - 1) * 300
-    local card = new("Frame", {
-        Name = "GameCard_" .. entry.id,
-        Size = UDim2.fromOffset(280, 190),
-        Position = UDim2.fromOffset(cardX, 80),
-        BackgroundColor3 = Theme.panel2,
-        BorderSizePixel = 0,
+    local card = new("TextButton", {
+        Name = "GameCard_" .. (entry.id or ("soon" .. index)),
+        Size = UDim2.fromOffset(224, 104),
+        Position = UDim2.fromOffset(0, 0),
+        BackgroundColor3 = entry.color,
+        BackgroundTransparency = entry.available and 0 or 0.25,
+        AutoButtonColor = false,
+        Text = "",
         ClipsDescendants = true,
         ZIndex = 63,
-    }, PickerPanel)
+    }, GridInner)
     corner(card, 12)
-    local cardStroke = stroke(card, Theme.stroke, 1)
+    local cardStroke = stroke(card, Color3.fromRGB(52, 46, 70), 1, entry.available and 0.15 or 0.6)
+    new("UIGradient", { Color = ColorSequence.new(entry.color, Color3.fromRGB(12, 10, 18)), Rotation = 25 }, card)
 
-    local head = new("Frame", {
-        Size = UDim2.new(1, 0, 0, 66),
-        BackgroundColor3 = entry.color,
+    local orb = new("Frame", {
+        Size = UDim2.fromOffset(150, 150),
+        Position = UDim2.fromOffset(110, -40),
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BackgroundTransparency = 0.94,
+        BorderSizePixel = 0,
+        ZIndex = 63,
+    }, card)
+    corner(orb, 75)
+
+    new("TextLabel", {
+        Size = UDim2.fromOffset(90, 60),
+        Position = UDim2.new(1, -100, 0, 18),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        TextSize = 40,
+        TextColor3 = Color3.fromRGB(255, 255, 255),
+        TextTransparency = 0.82,
+        TextXAlignment = Enum.TextXAlignment.Right,
+        Text = entry.mark or "?",
+        ZIndex = 63,
+    }, card)
+
+    local shade = new("Frame", {
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = Color3.fromRGB(0, 0, 0),
         BorderSizePixel = 0,
         ZIndex = 63,
     }, card)
     new("UIGradient", {
-        Color = ColorSequence.new(entry.color, Color3.fromRGB(26, 16, 44)),
-        Rotation = 30,
-    }, head)
-    new("TextLabel", {
-        Size = UDim2.new(1, -24, 1, 0),
-        Position = UDim2.fromOffset(14, 0),
-        BackgroundTransparency = 1,
-        Font = Enum.Font.GothamBold,
-        TextSize = 22,
-        TextColor3 = Theme.text,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        Text = entry.mark,
-        ZIndex = 64,
-    }, head)
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1),
+            NumberSequenceKeypoint.new(0.55, 0.85),
+            NumberSequenceKeypoint.new(1, 0.35),
+        }),
+        Rotation = 90,
+    }, shade)
 
     new("TextLabel", {
-        Size = UDim2.new(1, -24, 0, 18),
-        Position = UDim2.fromOffset(12, 74),
+        Size = UDim2.new(1, -70, 0, 18),
+        Position = UDim2.fromOffset(14, 56),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamBold,
         TextSize = 13,
@@ -1764,51 +1896,77 @@ for index, entry in ipairs(GAMES) do
         ZIndex = 64,
     }, card)
     new("TextLabel", {
-        Size = UDim2.new(1, -24, 0, 28),
-        Position = UDim2.fromOffset(12, 96),
+        Size = UDim2.new(1, -70, 0, 14),
+        Position = UDim2.fromOffset(14, 76),
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
         TextSize = 10,
-        TextColor3 = Theme.sub,
+        TextColor3 = entry.available and Color3.fromRGB(200, 190, 220) or Theme.dim,
         TextXAlignment = Enum.TextXAlignment.Left,
-        TextYAlignment = Enum.TextYAlignment.Top,
-        TextWrapped = true,
-        Text = entry.blurb,
+        Text = entry.sub or "",
         ZIndex = 64,
     }, card)
 
-    local use = new("TextButton", {
-        Name = "Use_" .. entry.id,
-        Size = UDim2.new(1, -24, 0, 34),
-        Position = UDim2.fromOffset(12, 146),
-        BackgroundColor3 = Theme.deep,
-        AutoButtonColor = false,
-        Font = Enum.Font.GothamBold,
-        TextSize = 11,
-        TextColor3 = Theme.text,
-        Text = "Use " .. entry.name,
-        ClipsDescendants = true,
-        ZIndex = 64,
-    }, card)
-    corner(use, 8)
-    use.MouseEnter:Connect(function()
-        play(use, 0.15, { BackgroundColor3 = entry.color })
-        play(cardStroke, 0.15, { Color = entry.color, Transparency = 0.3 })
+    if entry.available then
+        local chevron = new("Frame", {
+            Size = UDim2.fromOffset(26, 26),
+            Position = UDim2.new(1, -40, 0.5, -13),
+            BackgroundColor3 = Color3.fromRGB(12, 10, 18),
+            BackgroundTransparency = 0.35,
+            BorderSizePixel = 0,
+            ZIndex = 64,
+        }, card)
+        corner(chevron, 13)
+        stroke(chevron, Color3.fromRGB(255, 255, 255), 1, 0.7)
+        new("Frame", { Size = UDim2.fromOffset(2, 7), Position = UDim2.fromOffset(9, 6), BackgroundColor3 = Theme.text, BorderSizePixel = 0, Rotation = 45, ZIndex = 65 }, chevron)
+        new("Frame", { Size = UDim2.fromOffset(2, 7), Position = UDim2.fromOffset(9, 13), BackgroundColor3 = Theme.text, BorderSizePixel = 0, Rotation = -45, ZIndex = 65 }, chevron)
+    end
+
+    card.MouseEnter:Connect(function()
+        if entry.available then
+            play(cardStroke, 0.15, { Color = Theme.accent, Transparency = 0 })
+        end
     end)
-    use.MouseLeave:Connect(function()
-        play(use, 0.2, { BackgroundColor3 = Theme.deep })
-        play(cardStroke, 0.2, { Color = Theme.stroke, Transparency = 0 })
+    card.MouseLeave:Connect(function()
+        if entry.available then
+            play(cardStroke, 0.2, { Color = Color3.fromRGB(52, 46, 70), Transparency = 0.15 })
+        end
     end)
-    use.MouseButton1Down:Connect(function(input) ripple(use, input) end)
-    use.MouseButton1Click:Connect(function() chooseGame(entry.id) end)
+    card.MouseButton1Down:Connect(function(input)
+        if entry.available then ripple(card, input) end
+    end)
+    card.MouseButton1Click:Connect(function() selectCard(entry) end)
+
+    table.insert(cards, { card = card, name = string.lower(entry.name), available = entry.available, id = entry.id })
 end
+
+layoutCards()
+
+local function filterCards()
+    local query = string.lower(SearchBox.Text)
+    for _, entry in ipairs(cards) do
+        entry.card.Visible = query == "" or string.find(entry.name, query, 1, true) ~= nil
+    end
+    layoutCards()
+end
+
+SearchBox:GetPropertyChangedSignal("Text"):Connect(filterCards)
+
+SearchBox.Focused:Connect(function()
+    play(searchStroke, 0.15, { Color = Theme.accent, Transparency = 0 })
+end)
+SearchBox.FocusLost:Connect(function()
+    play(searchStroke, 0.2, { Color = Color3.fromRGB(52, 46, 70), Transparency = 0.2 })
+end)
 
 openPicker = function()
-    CancelPick.Visible = currentGameId ~= nil
+    SearchBox.Text = ""
     Picker.Visible = true
-    PickerScale.Scale = 0.94
-    play(PickerScale, 0.28, { Scale = 1 }, Enum.EasingStyle.Back)
+    PickerScale.Scale = 0.96
+    play(PickerScale, 0.24, { Scale = 1 }, Enum.EasingStyle.Back)
+    layoutCards()
 end
+
 
 --============================================================================
 -- Features
@@ -2023,7 +2181,7 @@ end
 local function minimize()
     collapsed = not collapsed
     if collapsed then
-        play(Window, 0.28, { Size = UDim2.fromOffset(WINDOW_W, 50) }, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut)
+        play(Window, 0.28, { Size = UDim2.fromOffset(WINDOW_W, 58) }, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut)
         task.delay(0.18, function()
             if collapsed then Body.Visible = false end
         end)
