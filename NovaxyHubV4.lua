@@ -869,6 +869,10 @@ local function addSlider(card, y, label, key, min, max, onChange)
     end
 
     track.InputBegan:Connect(function(input)
+        if input.UserInputType ~= Enum.UserInputType.MouseButton1
+            and input.UserInputType ~= Enum.UserInputType.Touch then
+            return
+        end
         dragging = true
         play(knobScale, 0.18, { Scale = 1.45 }, Enum.EasingStyle.Back)
         play(knobStroke, 0.18, { Transparency = 0 })
