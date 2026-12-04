@@ -141,6 +141,9 @@ local State = {
     antiVoid = false,
     slapAura = false,
     auraRange = 20,
+    autoSlap = false,
+    hitbox = false,
+    hitRange = 25,
     uiScale = 1,
     uiScalePercent = 100,
 }
@@ -1352,6 +1355,31 @@ local function finishGroup(card)
     scriptY = card.Position.Y.Offset + card.Size.Y.Offset + 12
 end
 
+local function groupAt(title, y, nameKey)
+    local key = nameKey or title
+    local label = new("TextLabel", {
+        Name = key .. "Label",
+        Size = UDim2.new(1, 0, 0, 18),
+        Position = UDim2.fromOffset(0, y),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        TextSize = 10,
+        TextColor3 = Theme.dim,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Text = string.upper(title),
+    }, ScriptInner)
+    local card = new("Frame", {
+        Name = key .. "Card",
+        Size = UDim2.new(1, 0, 0, 0),
+        Position = UDim2.fromOffset(0, y + 22),
+        BackgroundColor3 = Theme.panel,
+        BorderSizePixel = 0,
+    }, ScriptInner)
+    corner(card, 12)
+    stroke(card, Theme.stroke, 1)
+    return card, label
+end
+
 local movementCard, movementLabel = group("Movement")
 local movementY = 0
 addSlider(movementCard, movementY, "Walk Speed", "walkSpeed", 16, 250, function(v)
@@ -1505,6 +1533,52 @@ new("TextLabel", {
     TextWrapped = true,
     Text = "The Slap Battles set is empty. Tell mariel which scripts to add.",
 }, EmptyState)
+
+-- Slap Battles feature set
+
+local slapMovementCard, slapMovementLabel = groupAt("Movement", 0, "SlapMovement")
+local slapMoveY = 0
+addSlider(slapMovementCard, slapMoveY, "Walk Speed", "walkSpeed", 16, 250, function(v)
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if hum then hum.WalkSpeed = v end
+end)
+slapMoveY += 56
+addSlider(slapMovementCard, slapMoveY, "Jump Power", "jumpPower", 50, 300, function(v)
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if hum then hum.UseJumpPower = true; hum.JumpPower = v end
+end)
+slapMoveY += 56
+addToggle(slapMovementCard, slapMoveY, "Fly", "WASD to move, Space up, Ctrl down.", "fly", function(on)
+    if Handlers.fly then Handlers.fly(on) end
+end)
+slapMoveY += 46
+addSlider(slapMovementCard, slapMoveY, "Fly Speed", "flySpeed", 20, 200)
+slapMoveY += 56
+slapMovementCard:SetAttribute("height", slapMoveY)
+slapMovementCard.Size = UDim2.new(1, 0, 0, slapMoveY)
+
+local slapCombatTop = 22 + slapMoveY + 12
+local slapCombatCard, slapCombatLabel = groupAt("Combat", slapCombatTop, "SlapCombat")
+local slapCombatY = 0
+addToggle(slapCombatCard, slapCombatY, "Auto Slap", "Walks to players and slaps them while AFK.", "autoSlap", function(on)
+    if not on then
+        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hum and hrp then
+            hum:MoveTo(hrp.Position)
+        end
+    end
+end)
+slapCombatY += 46
+addToggle(slapCombatCard, slapCombatY, "Hitbox", "Expands your hitbox and lets slaps land from range.", "hitbox", function(on)
+    if Handlers.hitbox then Handlers.hitbox(on) end
+end)
+slapCombatY += 46
+addSlider(slapCombatCard, slapCombatY, "Hit Range", "hitRange", 5, 100)
+slapCombatY += 56
+slapCombatCard:SetAttribute("height", slapCombatY)
+slapCombatCard.Size = UDim2.new(1, 0, 0, slapCombatY)
+local slapCanvasHeight = slapCombatTop + 22 + slapCombatY + 12
 
 --============================================================================
 -- Settings page
@@ -1843,10 +1917,18 @@ local function applyGame()
         visualCard.Visible = false
         utilityLabel.Visible = false
         utilityCard.Visible = false
-        EmptyState.Visible = true
-        ScriptInner.Size = UDim2.new(1, 0, 0, 200)
-        ScriptScroll.CanvasSize = UDim2.new(0, 0, 0, 200)
+        EmptyState.Visible = false
+        slapMovementLabel.Visible = true
+        slapMovementCard.Visible = true
+        slapCombatLabel.Visible = true
+        slapCombatCard.Visible = true
+        ScriptInner.Size = UDim2.new(1, 0, 0, slapCanvasHeight)
+        ScriptScroll.CanvasSize = UDim2.new(0, 0, 0, slapCanvasHeight)
     else
+        slapMovementLabel.Visible = false
+        slapMovementCard.Visible = false
+        slapCombatLabel.Visible = false
+        slapCombatCard.Visible = false
         movementLabel.Visible = true
         movementCard.Visible = true
         combatLabel.Visible = false
@@ -2162,6 +2244,43 @@ Handlers.noclip = function(on)
     savedCollisions = {}
 end
 
+local hitboxSizes = {}
+
+Handlers.hitbox = function(on)
+    local char = LocalPlayer.Character
+    if not char then return end
+    if on then
+        for _, name in ipairs({ "HumanoidRootPart", "Head", "UpperTorso", "LowerTorso", "Torso" }) do
+            local part = char:FindFirstChild(name)
+            if part and part:IsA("BasePart") then
+                if hitboxSizes[part] == nil then
+                    hitboxSizes[part] = part.Size
+                end
+                part.Size = part.Size * 2.4
+            end
+        end
+    else
+        for part, size in pairs(hitboxSizes) do
+            if part.Parent then part.Size = size end
+        end
+        hitboxSizes = {}
+    end
+end
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+    char:WaitForChild("Humanoid", 5)
+    task.wait(0.4)
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if hum then
+        hum.WalkSpeed = State.walkSpeed
+        hum.UseJumpPower = true
+        hum.JumpPower = State.jumpPower
+    end
+    if State.hitbox then
+        pcall(Handlers.hitbox, true)
+    end
+end)
+
 local slapRemote
 
 local function resolveSlap()
@@ -2476,6 +2595,45 @@ task.spawn(function()
             Handlers.esp(true)
         end
         task.wait(0.25)
+    end
+end)
+
+task.spawn(function()
+    local lastSlap = 0
+    while alive() do
+        if State.autoSlap then
+            local hrp = getHRP()
+            local hum = getHum()
+            local remote = resolveSlap()
+            if hrp and hum and remote then
+                local bestHrp, bestDist
+                for _, player in ipairs(Players:GetPlayers()) do
+                    if player ~= LocalPlayer and player.Character then
+                        local other = player.Character:FindFirstChild("HumanoidRootPart")
+                        local otherHum = player.Character:FindFirstChildOfClass("Humanoid")
+                        if other and otherHum and otherHum.Health > 0 then
+                            local d = (other.Position - hrp.Position).Magnitude
+                            if not bestDist or d < bestDist then
+                                bestDist = d
+                                bestHrp = other
+                            end
+                        end
+                    end
+                end
+                if bestHrp then
+                    if bestDist <= State.hitRange then
+                        hum:MoveTo(hrp.Position)
+                        if tick() - lastSlap > 0.15 then
+                            lastSlap = tick()
+                            pcall(function() remote:FireServer(bestHrp) end)
+                        end
+                    else
+                        hum:MoveTo(bestHrp.Position)
+                    end
+                end
+            end
+        end
+        task.wait(0.1)
     end
 end)
 
