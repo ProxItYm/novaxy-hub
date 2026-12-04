@@ -203,14 +203,6 @@ local function clearOldInterfaces()
             end
         end
     end
-    local okAll, all = pcall(function() return game:GetDescendants() end)
-    if okAll and all then
-        for _, obj in ipairs(all) do
-            if obj:IsA("ScreenGui") and string.find(obj.Name, "Novaxy", 1, true) then
-                killGui(obj)
-            end
-        end
-    end
 end
 
 clearOldInterfaces()
@@ -2620,8 +2612,8 @@ BadgeSolver.run = function()
         local list = fetchBadges()
         if not list or #list == 0 then
             badgeRunning = false
-            setBadgeStatus("Could not fetch badges. Join Slap Battles and try again.")
-            notify("Badges", "Badge list unavailable.", "warn")
+            setBadgeStatus("Could not fetch the badge list. The solver needs HttpGet enabled in your executor.")
+            notify("Badges", "Badge list blocked — HttpGet unavailable.", "warn")
             return
         end
         BadgeSolver.attempted = 0
