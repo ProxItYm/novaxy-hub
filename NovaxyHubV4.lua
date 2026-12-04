@@ -222,6 +222,16 @@ local ScreenGui = new("ScreenGui", {
     DisplayOrder = 999,
 }, GuiParent)
 
+local ModalBackdrop = new("Frame", {
+    Name = "NovaxyModalBackdrop",
+    Size = UDim2.fromScale(1, 1),
+    BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    Visible = false,
+    ZIndex = 0,
+}, ScreenGui)
+
 local Window = new("Frame", {
     Size = UDim2.fromOffset(WINDOW_W, WINDOW_H),
     Position = UDim2.new(0.5, 0, 0.5, 0),
@@ -1763,7 +1773,7 @@ local Picker = new("Frame", {
     Name = "GamePicker",
     Size = UDim2.fromScale(1, 1),
     BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-    BackgroundTransparency = 0.55,
+    BackgroundTransparency = 0.08,
     BorderSizePixel = 0,
     Visible = false,
     ZIndex = 60,
@@ -1922,6 +1932,7 @@ ClosePick.MouseButton1Click:Connect(function()
         return
     end
     Picker.Visible = false
+    ModalBackdrop.Visible = false
 end)
 
 local GridScroll = new("ScrollingFrame", {
@@ -2021,6 +2032,7 @@ local function chooseGame(id)
     currentGameId = id
     applyGame()
     Picker.Visible = false
+    ModalBackdrop.Visible = false
     switchPage("Scripts")
 end
 
@@ -2206,6 +2218,9 @@ openPicker = function()
     SearchBox.Text = ""
     ClosePick.Visible = currentGameId ~= nil
     Picker.Visible = true
+    ModalBackdrop.Visible = true
+    ModalBackdrop.BackgroundTransparency = 1
+    play(ModalBackdrop, 0.22, { BackgroundTransparency = 0 })
     PickerScale.Scale = 0.96
     play(PickerScale, 0.24, { Scale = 1 }, Enum.EasingStyle.Back)
     layoutCards()
@@ -2447,9 +2462,14 @@ local function setOpen(value)
         play(Window, 0.38, { Position = UDim2.new(0.5, 0, 0.5, 0) }, Enum.EasingStyle.Back)
         play(WindowStroke, 0.3, { Transparency = 0 })
         Pill.Visible = false
+        if Picker.Visible then
+            ModalBackdrop.Visible = true
+            ModalBackdrop.BackgroundTransparency = 0
+        end
     else
         local scale = State.uiScale
         play(WinScale, 0.22, { Scale = scale * 0.94 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+        ModalBackdrop.Visible = false
         task.delay(0.22, function()
             if not open then Window.Visible = false end
         end)
