@@ -25,6 +25,7 @@ local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
 
 local LocalPlayer = Players.LocalPlayer
 local env = (getgenv and getgenv()) or _G
@@ -161,6 +162,8 @@ local Keybind = Enum.KeyCode.RightShift
 local capturing = false
 local Connections = {}
 local unloaded = false
+
+local BadgeSolver = {}
 
 local function addConn(conn)
     table.insert(Connections, conn)
@@ -1632,6 +1635,32 @@ slapCombatCard:SetAttribute("height", slapCombatY)
 slapCombatCard.Size = UDim2.new(1, 0, 0, slapCombatY)
 local slapCanvasHeight = slapCombatTop + 22 + slapCombatY + 12
 
+local badgeTop = slapCanvasHeight
+local slapBadgeCard, slapBadgeLabel = groupAt("Badges", badgeTop, "SlapBadges")
+BadgeSolver.runButton = addButton(slapBadgeCard, 0, "Run Badge Solver", Theme.deep, function()
+    if BadgeSolver.run then BadgeSolver.run() end
+end)
+BadgeSolver.stopButton = addButton(slapBadgeCard, 52, "Stop Solver", Theme.panel2, function()
+    if BadgeSolver.stop then BadgeSolver.stop() end
+end)
+local badgeStatusLabel = new("TextLabel", {
+    Name = "BadgeStatus",
+    Size = UDim2.new(1, -28, 0, 40),
+    Position = UDim2.fromOffset(14, 106),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.Gotham,
+    TextSize = 11,
+    TextColor3 = Theme.sub,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    TextYAlignment = Enum.TextYAlignment.Top,
+    TextWrapped = true,
+    Text = "Idle. Run the solver to attempt every badge.",
+}, slapBadgeCard)
+BadgeSolver.statusLabel = badgeStatusLabel
+slapBadgeCard.Size = UDim2.new(1, 0, 0, 156)
+slapBadgeCard:SetAttribute("height", 156)
+slapCanvasHeight = badgeTop + 22 + 156 + 12
+
 movementLabel.Visible = false
 movementCard.Visible = false
 combatLabel.Visible = false
@@ -1644,6 +1673,8 @@ slapMovementLabel.Visible = false
 slapMovementCard.Visible = false
 slapCombatLabel.Visible = false
 slapCombatCard.Visible = false
+slapBadgeLabel.Visible = false
+slapBadgeCard.Visible = false
 EmptyState.Visible = false
 ScriptInner.Size = UDim2.new(1, 0, 0, 200)
 ScriptScroll.CanvasSize = UDim2.new(0, 0, 0, 200)
@@ -2004,6 +2035,8 @@ local function applyGame()
         slapMovementCard.Visible = true
         slapCombatLabel.Visible = true
         slapCombatCard.Visible = true
+        slapBadgeLabel.Visible = true
+        slapBadgeCard.Visible = true
         for _, obj in ipairs(teleportItems) do obj.Visible = true end
         rejoinRow.Position = UDim2.fromOffset(0, 200)
         utilityCard.Size = UDim2.new(1, 0, 0, utilityFullHeight)
@@ -2014,6 +2047,8 @@ local function applyGame()
         slapMovementCard.Visible = false
         slapCombatLabel.Visible = false
         slapCombatCard.Visible = false
+        slapBadgeLabel.Visible = false
+        slapBadgeCard.Visible = false
         movementLabel.Visible = true
         movementCard.Visible = true
         combatLabel.Visible = false
@@ -2446,6 +2481,163 @@ local function playersInRange(range)
         end
     end
     return list
+end
+
+local badges = nil
+local badgeRunning = false
+
+local function setBadgeStatus(text)
+    if BadgeSolver.statusLabel then
+        BadgeSolver.statusLabel.Text = text
+    end
+end
+
+local function httpGet(url)
+    local ok, body = pcall(function() return game:HttpGet(url) end)
+    if ok and type(body) == "string" and #body > 0 then
+        return body
+    end
+    local req = (syn and syn.request) or http_request or (http and http.request) or request
+    if req then
+        local ok2, res = pcall(function() return req({ Url = url, Method = "GET" }) end)
+        if ok2 and type(res) == "table" and type(res.Body) == "string" then
+            return res.Body
+        end
+    end
+    return nil
+end
+
+local function fetchBadges()
+    if badges then return badges end
+    local universe = game.GameId
+    if not universe or universe == 0 then
+        universe = 2380077519
+    end
+    local result = {}
+    local cursor = ""
+    for _ = 1, 8 do
+        local url = string.format(
+            "https://badges.roblox.com/v1/universes/%s/badges?limit=100&sortOrder=Asc",
+            tostring(universe)
+        )
+        if cursor ~= "" then
+            url = url .. "&cursor=" .. HttpService:UrlEncode(cursor)
+        end
+        local body = httpGet(url)
+        if not body then break end
+        local ok, data = pcall(function() return HttpService:JSONDecode(body) end)
+        if not ok or type(data) ~= "table" or type(data.data) ~= "table" then break end
+        for _, badge in ipairs(data.data) do
+            table.insert(result, badge)
+        end
+        cursor = data.nextPageCursor
+        if not cursor or cursor == "" then break end
+    end
+    badges = result
+    return result
+end
+
+local function attemptBadge(badge)
+    local id = badge.id
+    local name = string.lower(badge.name or "")
+    local slug = string.gsub(name, "[^%w]", "")
+    for _, inst in ipairs(ReplicatedStorage:GetDescendants()) do
+        if inst:IsA("RemoteEvent") or inst:IsA("RemoteFunction") then
+            local n = string.lower(inst.Name)
+            local flat = string.gsub(n, "[^%w]", "")
+            if string.find(n, "badge", 1, true)
+                or (slug ~= "" and string.find(flat, slug, 1, true)) then
+                pcall(function()
+                    if inst:IsA("RemoteEvent") then
+                        inst:FireServer(id)
+                        inst:FireServer()
+                        inst:FireServer(LocalPlayer)
+                    else
+                        inst:InvokeServer(id)
+                    end
+                end)
+            end
+        end
+    end
+    local keywords = {}
+    for word in string.gmatch(name, "%a+") do
+        if #word >= 4 and word ~= "badge" then
+            table.insert(keywords, word)
+        end
+    end
+    if #keywords == 0 then return end
+    local scanned = 0
+    for _, inst in ipairs(Workspace:GetDescendants()) do
+        scanned += 1
+        if scanned > 6000 then break end
+        local hay = string.lower(inst.Name)
+        local parentHay = inst.Parent and string.lower(inst.Parent.Name) or ""
+        local matched = false
+        for _, kw in ipairs(keywords) do
+            if string.find(hay, kw, 1, true) or string.find(parentHay, kw, 1, true) then
+                matched = true
+                break
+            end
+        end
+        if matched then
+            local part = inst:IsA("BasePart") and inst
+                or (inst.Parent and inst.Parent:IsA("BasePart") and inst.Parent)
+            local hrp = getHRP()
+            if part and hrp then
+                pcall(function() hrp.CFrame = part.CFrame + Vector3.new(0, 5, 0) end)
+            end
+            if inst:IsA("ProximityPrompt") then
+                pcall(function()
+                    inst:InputHoldBegin()
+                    task.wait(0.15)
+                    inst:InputHoldEnd()
+                end)
+            elseif inst:IsA("ClickDetector") then
+                pcall(function() fireclickdetector(inst) end)
+            elseif inst:IsA("BasePart") and firetouchinterest then
+                local hrp2 = getHRP()
+                if hrp2 then
+                    pcall(function()
+                        firetouchinterest(hrp2, inst, 0)
+                        firetouchinterest(hrp2, inst, 1)
+                    end)
+                end
+            end
+        end
+    end
+end
+
+BadgeSolver.stop = function()
+    badgeRunning = false
+    setBadgeStatus("Stopped. " .. tostring(BadgeSolver.attempted or 0) .. " badges attempted.")
+end
+
+BadgeSolver.run = function()
+    if badgeRunning then return end
+    badgeRunning = true
+    task.spawn(function()
+        setBadgeStatus("Fetching badge list...")
+        local list = fetchBadges()
+        if not list or #list == 0 then
+            badgeRunning = false
+            setBadgeStatus("Could not fetch badges. Join Slap Battles and try again.")
+            notify("Badges", "Badge list unavailable.", "warn")
+            return
+        end
+        BadgeSolver.attempted = 0
+        for index, badge in ipairs(list) do
+            if not badgeRunning or not ScreenGui.Parent then break end
+            setBadgeStatus(string.format("Solving %d/%d: %s", index, #list, badge.name or "Badge"))
+            pcall(attemptBadge, badge)
+            BadgeSolver.attempted = index
+            task.wait(index % 5 == 0 and 0.25 or 0.1)
+        end
+        if badgeRunning then
+            setBadgeStatus(string.format("Done. %d badges attempted.", BadgeSolver.attempted or 0))
+            notify("Badges", "Solver finished " .. tostring(BadgeSolver.attempted or 0) .. " badges.", "ok")
+        end
+        badgeRunning = false
+    end)
 end
 
 --============================================================================
