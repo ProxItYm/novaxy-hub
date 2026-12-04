@@ -89,7 +89,7 @@ local Stats             = game:GetService("Stats")
 local LocalPlayer = Players.LocalPlayer
 local env = (getgenv and getgenv()) or _G
 
-local VERSION          = "v3.1.0"
+local VERSION          = "v3.1.1"
 local CONFIG_FILE      = "NovaxyHub/slapbattles.json"
 local SLAP_PLACE_ID    = 6403373529
 local SLAP_TARGET_MODE = "HumanoidRootPart" -- "HumanoidRootPart" | "Head" | "Character"
@@ -2181,7 +2181,7 @@ local TeleportGrid = new("Frame", {
 }, TeleportCard)
 new("UIGridLayout", {
     CellSize = UDim2.new(0.5, -4, 0, 36),
-    CellPadding = UDim.new(0, 8, 0, 8),
+    CellPadding = UDim2.new(0, 8, 0, 8),
     SortOrder = Enum.SortOrder.LayoutOrder,
 }, TeleportGrid)
 

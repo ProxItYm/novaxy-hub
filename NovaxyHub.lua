@@ -1,5 +1,5 @@
 --[[
-    NovaxyHub v3 — Slap Battles edition
+    NovaxyHub v3 â€” Slap Battles edition
     Executor required. RightShift opens and closes the hub.
 
     Slap Battles validates hits server-side; combat features ping the game's
@@ -21,7 +21,7 @@ local Stats             = game:GetService("Stats")
 local LocalPlayer = Players.LocalPlayer
 local env = (getgenv and getgenv()) or _G
 
-local VERSION          = "v3.1.0"
+local VERSION          = "v3.1.1"
 local CONFIG_FILE      = "NovaxyHub/slapbattles.json"
 local SLAP_PLACE_ID    = 6403373529
 local SLAP_TARGET_MODE = "HumanoidRootPart" -- "HumanoidRootPart" | "Head" | "Character"
@@ -386,7 +386,7 @@ local MinimizeButton = new("TextButton", {
     Font = Enum.Font.GothamBold,
     TextSize = 14,
     TextColor3 = Theme.Sub,
-    Text = "–",
+    Text = "â€“",
     ClipsDescendants = true,
 }, Header)
 corner(MinimizeButton, 8)
@@ -400,7 +400,7 @@ local CloseButton = new("TextButton", {
     Font = Enum.Font.GothamBold,
     TextSize = 13,
     TextColor3 = Theme.Sub,
-    Text = "×",
+    Text = "Ã—",
     ClipsDescendants = true,
 }, Header)
 corner(CloseButton, 8)
@@ -711,7 +711,7 @@ new("TextLabel", {
     TextSize = 10,
     TextColor3 = Theme.Dim,
     TextXAlignment = Enum.TextXAlignment.Left,
-    Text = "Connected · Slap Battles",
+    Text = "Connected Â· Slap Battles",
 }, Footer)
 new("TextLabel", {
     Size = UDim2.fromOffset(120, 20),
@@ -2113,7 +2113,7 @@ local TeleportGrid = new("Frame", {
 }, TeleportCard)
 new("UIGridLayout", {
     CellSize = UDim2.new(0.5, -4, 0, 36),
-    CellPadding = UDim.new(0, 8, 0, 8),
+    CellPadding = UDim2.new(0, 8, 0, 8),
     SortOrder = Enum.SortOrder.LayoutOrder,
 }, TeleportGrid)
 
