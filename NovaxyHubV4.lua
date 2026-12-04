@@ -89,6 +89,15 @@ local function stroke(obj, color, thickness, transparency)
     return s
 end
 
+local function gradientStroke(obj, colorA, colorB, rotation, thickness, transparency)
+    local s = stroke(obj, Color3.new(1, 1, 1), thickness or 1, transparency or 0)
+    new("UIGradient", {
+        Color = ColorSequence.new(colorA, colorB),
+        Rotation = rotation or 0,
+    }, s)
+    return s
+end
+
 local function play(obj, time, props, style, dir)
     local tween = TweenService:Create(
         obj,
@@ -204,7 +213,7 @@ local Window = new("Frame", {
     Visible = false,
 }, ScreenGui)
 corner(Window, 16)
-local WindowStroke = stroke(Window, Theme.stroke, 1)
+local WindowStroke = gradientStroke(Window, Theme.accent, Color3.fromRGB(52, 40, 78), 45, 1, 0.15)
 
 local WinScale = new("UIScale", { Scale = 1 }, Window)
 
@@ -290,17 +299,20 @@ new("TextLabel", {
 }, Logo)
 local LogoStroke = stroke(Logo, Theme.accent, 1, 0.7)
 
-new("TextLabel", {
-    Size = UDim2.fromOffset(200, 30),
-    Position = UDim2.fromOffset(58, 14),
+local TitleText = new("TextLabel", {
+    Size = UDim2.fromOffset(220, 30),
+    Position = UDim2.fromOffset(58, 13),
     BackgroundTransparency = 1,
-    Font = Enum.Font.GothamBold,
-    TextSize = 16,
-    TextColor3 = Theme.text,
+    Font = Enum.Font.GothamBlack,
+    TextSize = 18,
+    TextColor3 = Color3.fromRGB(255, 255, 255),
     TextXAlignment = Enum.TextXAlignment.Left,
-    RichText = true,
-    Text = 'Novaxy<font color="#a66cff">Hub</font>',
+    Text = "NovaxyHub",
 }, Header)
+new("UIGradient", {
+    Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Theme.accent),
+    Rotation = 0,
+}, TitleText)
 
 local Version = new("Frame", {
     Size = UDim2.fromOffset(48, 18),
@@ -543,7 +555,11 @@ local NavIndicator = new("Frame", {
     ZIndex = 1,
 }, Sidebar)
 corner(NavIndicator, 9)
-stroke(NavIndicator, Theme.accent, 1, 0.7)
+gradientStroke(NavIndicator, Theme.accent, Color3.fromRGB(70, 35, 140), 45, 1, 0.55)
+new("UIGradient", {
+    Color = ColorSequence.new(Color3.fromRGB(120, 65, 235), Color3.fromRGB(58, 30, 110)),
+    Rotation = 30,
+}, NavIndicator)
 local NavBar = new("Frame", {
     Size = UDim2.new(0, 3, 0, 18),
     Position = UDim2.new(0, 8, 0.5, -9),
@@ -563,8 +579,8 @@ local PageTitle = new("TextLabel", {
     Size = UDim2.fromOffset(320, 22),
     Position = UDim2.fromOffset(20, 14),
     BackgroundTransparency = 1,
-    Font = Enum.Font.GothamBold,
-    TextSize = 16,
+    Font = Enum.Font.GothamBlack,
+    TextSize = 18,
     TextColor3 = Theme.text,
     TextXAlignment = Enum.TextXAlignment.Left,
     Text = "Home",
@@ -1103,16 +1119,19 @@ local BannerOrb = new("Frame", {
 corner(BannerOrb, 110)
 
 new("TextLabel", {
-    Size = UDim2.new(1, -40, 0, 36),
-    Position = UDim2.fromOffset(22, 18),
+    Size = UDim2.new(1, -40, 0, 40),
+    Position = UDim2.fromOffset(22, 16),
     BackgroundTransparency = 1,
-    Font = Enum.Font.GothamBold,
-    TextSize = 27,
+    Font = Enum.Font.GothamBlack,
+    TextSize = 30,
     TextColor3 = Theme.text,
     TextXAlignment = Enum.TextXAlignment.Left,
-    RichText = true,
-    Text = 'Novaxy<font color="#cba6ff">Hub</font>',
+    Text = "NovaxyHub",
 }, Banner)
+new("UIGradient", {
+    Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(203, 166, 255)),
+    Rotation = 0,
+}, Banner:GetChildren()[#Banner:GetChildren()])
 new("TextLabel", {
     Size = UDim2.new(1, -200, 0, 16),
     Position = UDim2.fromOffset(22, 56),
@@ -1187,7 +1206,7 @@ new("TextLabel", {
     Position = UDim2.fromOffset(0, 158),
     BackgroundTransparency = 1,
     Font = Enum.Font.GothamBold,
-    TextSize = 13,
+    TextSize = 14,
     TextColor3 = Theme.text,
     TextXAlignment = Enum.TextXAlignment.Left,
     Text = "Featured Scripts",
@@ -1274,7 +1293,7 @@ local function featured(x, title, tagA, tagB, color, mark)
             Size = UDim2.fromScale(1, 1),
             BackgroundTransparency = 1,
             Font = Enum.Font.GothamMedium,
-            TextSize = 7,
+            TextSize = 9,
             TextColor3 = pillColor,
             Text = text,
         }, p)
@@ -1701,7 +1720,7 @@ SettingsScroll.CanvasSize = UDim2.new(0, 0, 0, settingsY)
 --============================================================================
 
 local GAMES = {
-    { id = "slap", name = "Slap Battles", sub = "15 features", mark = "SB", color = Color3.fromRGB(150, 66, 235), available = true },
+    { id = "slap", name = "Slap Battles", sub = "15 features", mark = "SB", color = Color3.fromRGB(150, 66, 235), available = true, placeId = 6403373529 },
     { id = "universal", name = "Universal", sub = "8 features", mark = "U", color = Color3.fromRGB(58, 96, 225), available = true },
     { name = "Blox Fruits", sub = "Coming soon", mark = "BF", color = Color3.fromRGB(120, 60, 200) },
     { name = "Pet Simulator 99", sub = "Coming soon", mark = "PS", color = Color3.fromRGB(140, 80, 220) },
@@ -1743,7 +1762,7 @@ local PickerPanel = new("Frame", {
     ZIndex = 62,
 }, Picker)
 corner(PickerPanel, 18)
-stroke(PickerPanel, Color3.fromRGB(96, 60, 160), 1, 0.35)
+gradientStroke(PickerPanel, Color3.fromRGB(140, 90, 240), Color3.fromRGB(50, 36, 80), 45, 1, 0.1)
 local PickerScale = new("UIScale", { Scale = 1 }, PickerPanel)
 
 local HeaderBar = new("Frame", {
@@ -1780,17 +1799,21 @@ corner(dotA, 2)
 local dotB = new("Frame", { Size = UDim2.fromOffset(3, 3), Position = UDim2.fromOffset(23, 15), BackgroundColor3 = Theme.accent, BorderSizePixel = 0, ZIndex = 65 }, padBody)
 corner(dotB, 2)
 
-new("TextLabel", {
-    Size = UDim2.fromOffset(320, 28),
-    Position = UDim2.fromOffset(80, 18),
+local PickerTitle = new("TextLabel", {
+    Size = UDim2.fromOffset(320, 30),
+    Position = UDim2.fromOffset(80, 16),
     BackgroundTransparency = 1,
-    Font = Enum.Font.GothamBold,
-    TextSize = 24,
-    TextColor3 = Theme.text,
+    Font = Enum.Font.GothamBlack,
+    TextSize = 26,
+    TextColor3 = Color3.fromRGB(255, 255, 255),
     TextXAlignment = Enum.TextXAlignment.Left,
     Text = "Select Game",
     ZIndex = 64,
 }, HeaderBar)
+new("UIGradient", {
+    Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Theme.accent),
+    Rotation = 0,
+}, PickerTitle)
 new("TextLabel", {
     Size = UDim2.fromOffset(420, 16),
     Position = UDim2.fromOffset(80, 52),
@@ -2019,13 +2042,43 @@ for index, entry in ipairs(GAMES) do
         Rotation = 90,
     }, shade)
 
+    if entry.placeId then
+        local thumb = new("ImageLabel", {
+            Size = UDim2.fromOffset(104, 104),
+            Position = UDim2.new(1, -112, 0, -2),
+            BackgroundTransparency = 1,
+            Image = string.format("rbxthumb://type=GameIcon&id=%d&w=150&h=150", entry.placeId),
+            ZIndex = 63,
+        }, card)
+        new("UIGradient", {
+            Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.05),
+                NumberSequenceKeypoint.new(0.6, 0.25),
+                NumberSequenceKeypoint.new(1, 1),
+            }),
+            Rotation = 90,
+        }, thumb)
+    end
+
+    local sheen = new("Frame", {
+        Size = UDim2.fromOffset(46, 240),
+        Position = UDim2.fromOffset(-20, -70),
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BackgroundTransparency = 0.93,
+        BorderSizePixel = 0,
+        Rotation = 24,
+        ZIndex = 63,
+    }, card)
+
     new("TextLabel", {
         Size = UDim2.new(1, -70, 0, 18),
-        Position = UDim2.fromOffset(14, 56),
+        Position = UDim2.fromOffset(14, 54),
         BackgroundTransparency = 1,
         Font = Enum.Font.GothamBold,
-        TextSize = 13,
+        TextSize = 14,
         TextColor3 = Theme.text,
+        TextStrokeColor3 = Color3.fromRGB(0, 0, 0),
+        TextStrokeTransparency = 0.6,
         TextXAlignment = Enum.TextXAlignment.Left,
         Text = entry.name,
         ZIndex = 64,
@@ -2034,16 +2087,19 @@ for index, entry in ipairs(GAMES) do
         Size = UDim2.new(1, -70, 0, 14),
         Position = UDim2.fromOffset(14, 76),
         BackgroundTransparency = 1,
-        Font = Enum.Font.Gotham,
-        TextSize = 10,
-        TextColor3 = entry.available and Color3.fromRGB(200, 190, 220) or Theme.dim,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 11,
+        TextColor3 = entry.available and Color3.fromRGB(215, 206, 235) or Theme.dim,
+        TextStrokeColor3 = Color3.fromRGB(0, 0, 0),
+        TextStrokeTransparency = 0.7,
         TextXAlignment = Enum.TextXAlignment.Left,
         Text = entry.sub or "",
         ZIndex = 64,
     }, card)
 
+    local chevron
     if entry.available then
-        local chevron = new("Frame", {
+        chevron = new("Frame", {
             Size = UDim2.fromOffset(26, 26),
             Position = UDim2.new(1, -40, 0.5, -13),
             BackgroundColor3 = Color3.fromRGB(12, 10, 18),
@@ -2060,11 +2116,17 @@ for index, entry in ipairs(GAMES) do
     card.MouseEnter:Connect(function()
         if entry.available then
             play(cardStroke, 0.15, { Color = Theme.accent, Transparency = 0 })
+            if chevron then
+                play(chevron, 0.15, { BackgroundColor3 = Theme.accent, BackgroundTransparency = 0.1 })
+            end
         end
     end)
     card.MouseLeave:Connect(function()
         if entry.available then
             play(cardStroke, 0.2, { Color = Color3.fromRGB(52, 46, 70), Transparency = 0.15 })
+            if chevron then
+                play(chevron, 0.2, { BackgroundColor3 = Color3.fromRGB(12, 10, 18), BackgroundTransparency = 0.35 })
+            end
         end
     end)
     card.MouseButton1Down:Connect(function(input)
