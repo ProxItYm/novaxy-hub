@@ -435,45 +435,45 @@ end
 
 local function iconHome(parent)
     local box = new("Frame", {
-        Size = UDim2.fromOffset(16, 16),
-        Position = UDim2.new(0.5, -8, 0.5, -8),
+        Size = UDim2.fromOffset(20, 20),
+        Position = UDim2.new(0.5, -10, 0.5, -10),
         BackgroundTransparency = 1,
     }, parent)
     local clip = new("Frame", {
-        Size = UDim2.fromOffset(12, 6),
-        Position = UDim2.fromOffset(2, 1),
+        Size = UDim2.fromOffset(16, 8),
+        Position = UDim2.fromOffset(2, 0),
         BackgroundTransparency = 1,
         ClipsDescendants = true,
     }, box)
     local roof = new("Frame", {
-        Size = UDim2.fromOffset(9, 9),
-        Position = UDim2.fromOffset(1.5, 1.5),
+        Size = UDim2.fromOffset(12, 12),
+        Position = UDim2.fromOffset(2, 2.5),
         BackgroundColor3 = Theme.dim,
         BorderSizePixel = 0,
         Rotation = 45,
     }, clip)
-    corner(roof, 1)
+    corner(roof, 1.5)
     local base = new("Frame", {
-        Size = UDim2.fromOffset(9, 6),
-        Position = UDim2.fromOffset(3.5, 8),
+        Size = UDim2.fromOffset(12, 8),
+        Position = UDim2.fromOffset(4, 8),
         BackgroundColor3 = Theme.dim,
         BorderSizePixel = 0,
     }, box)
-    corner(base, 1)
+    corner(base, 2)
     return { roof, base }
 end
 
 local function iconScripts(parent)
     local box = new("Frame", {
-        Size = UDim2.fromOffset(16, 16),
-        Position = UDim2.new(0.5, -8, 0.5, -8),
+        Size = UDim2.fromOffset(20, 20),
+        Position = UDim2.new(0.5, -10, 0.5, -10),
         BackgroundTransparency = 1,
     }, parent)
     local label = new("TextLabel", {
         Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
-        Font = Enum.Font.GothamBold,
-        TextSize = 12,
+        Font = Enum.Font.Code,
+        TextSize = 15,
         TextColor3 = Theme.dim,
         Text = "</>",
     }, box)
@@ -482,23 +482,25 @@ end
 
 local function iconSettings(parent)
     local box = new("Frame", {
-        Size = UDim2.fromOffset(16, 16),
-        Position = UDim2.new(0.5, -8, 0.5, -8),
+        Size = UDim2.fromOffset(20, 20),
+        Position = UDim2.new(0.5, -10, 0.5, -10),
         BackgroundTransparency = 1,
     }, parent)
     local parts = {}
+    local knobX = { 5, 10, 7 }
     for i = 1, 3 do
-        local y = 2 + (i - 1) * 5
+        local y = 3 + (i - 1) * 6
         local line = new("Frame", {
-            Size = UDim2.fromOffset(12, 1),
-            Position = UDim2.fromOffset(2, y),
+            Size = UDim2.fromOffset(14, 2),
+            Position = UDim2.fromOffset(3, y),
             BackgroundColor3 = Theme.dim,
             BorderSizePixel = 0,
         }, box)
+        corner(line, 1)
         table.insert(parts, line)
         local knob = new("Frame", {
-            Size = UDim2.fromOffset(3, 3),
-            Position = UDim2.fromOffset(2 + (i % 3) * 3, y - 1),
+            Size = UDim2.fromOffset(4, 4),
+            Position = UDim2.fromOffset(knobX[i], y - 1),
             BackgroundColor3 = Theme.dim,
             BorderSizePixel = 0,
         }, box)
@@ -630,14 +632,14 @@ for index, name in ipairs(PageOrder) do
     corner(button, 9)
 
     local badge = new("Frame", {
-        Size = UDim2.fromOffset(26, 26),
-        Position = UDim2.fromOffset(12, 9),
+        Size = UDim2.fromOffset(28, 28),
+        Position = UDim2.fromOffset(12, 8),
         BackgroundColor3 = Theme.panel2,
         BackgroundTransparency = 0.4,
         BorderSizePixel = 0,
         ZIndex = 2,
     }, button)
-    corner(badge, 7)
+    corner(badge, 8)
     local badgeStroke = stroke(badge, Theme.stroke, 1, 1)
 
     local icon = iconHome(badge)
