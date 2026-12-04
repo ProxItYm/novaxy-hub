@@ -416,7 +416,9 @@ local currentIndex = 0
 
 local function tintIcon(parts, color)
     for _, part in ipairs(parts) do
-        if part.BackgroundColor3 then
+        if part.ClassName == "TextLabel" then
+            part.TextColor3 = color
+        else
             part.BackgroundColor3 = color
         end
     end
@@ -586,6 +588,7 @@ local function switchPage(name)
     end
     for key, nav in pairs(Nav) do
         local active = key == name
+        play(nav.button, 0.18, { BackgroundTransparency = 1 })
         play(nav.label, 0.18, { TextColor3 = active and Theme.text or Theme.sub })
         play(nav.badge, 0.18, {
             BackgroundColor3 = active and Theme.deep or Theme.panel2,
@@ -663,18 +666,19 @@ for index, name in ipairs(PageOrder) do
 end
 
 local StatusLine = new("TextLabel", {
-    Size = UDim2.new(1, -24, 0, 14),
+    Size = UDim2.new(1, -46, 0, 14),
     Position = UDim2.new(0, 12, 1, -26),
     BackgroundTransparency = 1,
     Font = Enum.Font.Gotham,
     TextSize = 10,
     TextColor3 = Theme.dim,
     TextXAlignment = Enum.TextXAlignment.Left,
+    TextTruncate = Enum.TextTruncate.AtEnd,
     Text = "Connected · Slap Battles",
 }, Sidebar)
 new("Frame", {
     Size = UDim2.fromOffset(5, 5),
-    Position = UDim2.new(0, 152, 1, -22),
+    Position = UDim2.new(1, -22, 1, -22),
     BackgroundColor3 = Theme.good,
     BorderSizePixel = 0,
 }, Sidebar)
@@ -871,12 +875,14 @@ local function addSlider(card, y, label, key, min, max, onChange)
         update(input)
     end)
     addConn(UserInputService.InputChanged:Connect(function(input)
-        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch) then
             update(input)
         end
     end))
     addConn(UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
             dragging = false
             play(knobScale, 0.24, { Scale = 1 }, Enum.EasingStyle.Back)
             play(knobStroke, 0.24, { Transparency = 0.2 })
@@ -1538,24 +1544,29 @@ local function stopFly()
     if hum then hum.PlatformStand = false end
 end
 
+local function createFly(hrp)
+    if not hrp then return end
+    flyVelocity = new("BodyVelocity", {
+        Name = "NovaxyFly",
+        MaxForce = Vector3.new(1e5, 1e5, 1e5),
+        P = 1250,
+    }, hrp)
+    flyGyro = new("BodyGyro", {
+        Name = "NovaxyFlyGyro",
+        MaxTorque = Vector3.new(1e5, 1e5, 1e5),
+        P = 2000,
+        D = 50,
+    }, hrp)
+    local hum = getHum()
+    if hum then hum.PlatformStand = true end
+end
+
 Handlers.fly = function(on)
     if on then
         local hrp = getHRP()
         if not hrp then return end
         stopFly()
-        flyVelocity = new("BodyVelocity", {
-            Name = "NovaxyFly",
-            MaxForce = Vector3.new(1e5, 1e5, 1e5),
-            P = 1250,
-        }, hrp)
-        flyGyro = new("BodyGyro", {
-            Name = "NovaxyFlyGyro",
-            MaxTorque = Vector3.new(1e5, 1e5, 1e5),
-            P = 2000,
-            D = 50,
-        }, hrp)
-        local hum = getHum()
-        if hum then hum.PlatformStand = true end
+        createFly(hrp)
     else
         stopFly()
     end
@@ -1563,50 +1574,70 @@ end
 
 local EspTags = {}
 
+local function clearEspTag(tag)
+    if tag.highlight then tag.highlight:Destroy() end
+    if tag.billboard then tag.billboard:Destroy() end
+end
+
 Handlers.esp = function(on)
     if not on then
         for _, tag in pairs(EspTags) do
-            if tag.highlight then tag.highlight:Destroy() end
-            if tag.billboard then tag.billboard:Destroy() end
+            clearEspTag(tag)
         end
         EspTags = {}
         return
     end
+    local seen = {}
     for _, player in ipairs(Players:GetPlayers()) do
-        if player ~= LocalPlayer and player.Character and not EspTags[player] then
+        if player ~= LocalPlayer and player.Character then
             local char = player.Character
-            local highlight = new("Highlight", {
-                Name = "NovaxyESP",
-                Adornee = char,
-                FillColor = Theme.accent,
-                FillTransparency = 0.72,
-                OutlineColor = Theme.accent,
-                OutlineTransparency = 0.1,
-                DepthMode = Enum.HighlightDepthMode.AlwaysOnTop,
-            }, char)
-            local billboard
-            local head = char:FindFirstChild("Head")
-            if head then
-                billboard = new("BillboardGui", {
-                    Name = "NovaxyName",
-                    Adornee = head,
-                    Size = UDim2.fromOffset(120, 18),
-                    StudsOffset = Vector3.new(0, 2.5, 0),
-                    AlwaysOnTop = true,
-                    MaxDistance = 500,
-                }, head)
-                new("TextLabel", {
-                    Size = UDim2.fromScale(1, 1),
-                    BackgroundTransparency = 1,
-                    Font = Enum.Font.GothamBold,
-                    TextSize = 12,
-                    TextColor3 = Theme.accent,
-                    TextStrokeColor3 = Color3.new(0, 0, 0),
-                    TextStrokeTransparency = 0.4,
-                    Text = player.Name,
-                }, billboard)
+            local tag = EspTags[player]
+            local stale = not tag
+                or tag.char ~= char
+                or (tag.highlight and not tag.highlight.Parent)
+                or (tag.highlight and tag.highlight.Adornee ~= char)
+            if stale then
+                if tag then clearEspTag(tag) end
+                local highlight = new("Highlight", {
+                    Name = "NovaxyESP",
+                    Adornee = char,
+                    FillColor = Theme.accent,
+                    FillTransparency = 0.72,
+                    OutlineColor = Theme.accent,
+                    OutlineTransparency = 0.1,
+                    DepthMode = Enum.HighlightDepthMode.AlwaysOnTop,
+                }, char)
+                local billboard
+                local head = char:FindFirstChild("Head")
+                if head then
+                    billboard = new("BillboardGui", {
+                        Name = "NovaxyName",
+                        Adornee = head,
+                        Size = UDim2.fromOffset(120, 18),
+                        StudsOffset = Vector3.new(0, 2.5, 0),
+                        AlwaysOnTop = true,
+                        MaxDistance = 500,
+                    }, head)
+                    new("TextLabel", {
+                        Size = UDim2.fromScale(1, 1),
+                        BackgroundTransparency = 1,
+                        Font = Enum.Font.GothamBold,
+                        TextSize = 12,
+                        TextColor3 = Theme.accent,
+                        TextStrokeColor3 = Color3.new(0, 0, 0),
+                        TextStrokeTransparency = 0.4,
+                        Text = player.Name,
+                    }, billboard)
+                end
+                EspTags[player] = { char = char, highlight = highlight, billboard = billboard }
             end
-            EspTags[player] = { char = char, highlight = highlight, billboard = billboard }
+            seen[player] = true
+        end
+    end
+    for player, tag in pairs(EspTags) do
+        if not seen[player] then
+            clearEspTag(tag)
+            EspTags[player] = nil
         end
     end
 end
@@ -1758,17 +1789,18 @@ Pill = new("TextButton", {
     TextSize = 12,
     TextColor3 = Theme.text,
     Text = "NovaxyHub",
+    TextXAlignment = Enum.TextXAlignment.Left,
     Visible = false,
     ClipsDescendants = true,
     ZIndex = 20,
 }, ScreenGui)
 corner(Pill, 21)
-new("UIPadding", { PaddingLeft = UDim.new(0, 22) }, Pill)
+new("UIPadding", { PaddingLeft = UDim.new(0, 30) }, Pill)
 local PillStroke = stroke(Pill, Theme.accent, 1, 0.5)
 PillScale = new("UIScale", { Scale = 1 }, Pill)
 local PillDot = new("Frame", {
     Size = UDim2.fromOffset(8, 8),
-    Position = UDim2.fromOffset(16, 17),
+    Position = UDim2.fromOffset(14, 17),
     BackgroundColor3 = Theme.good,
     BorderSizePixel = 0,
 }, Pill)
@@ -1796,7 +1828,8 @@ local function pointOver(pos, obj)
 end
 
 Header.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
         if pointOver(input.Position, Close) or pointOver(input.Position, Minimize) then
             return
         end
@@ -1810,7 +1843,8 @@ end)
 
 addConn(UserInputService.InputChanged:Connect(function(input)
     if not dragging then return end
-    if input.UserInputType ~= Enum.UserInputType.MouseMovement then return end
+    if input.UserInputType ~= Enum.UserInputType.MouseMovement
+        and input.UserInputType ~= Enum.UserInputType.Touch then return end
     local delta = input.Position - dragStart
     local camera = Workspace.CurrentCamera
     local viewport = camera and camera.ViewportSize or Vector2.new(1920, 1080)
@@ -1822,7 +1856,8 @@ addConn(UserInputService.InputChanged:Connect(function(input)
 end))
 
 addConn(UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
         dragging = false
     end
 end))
@@ -1911,7 +1946,11 @@ task.spawn(function()
         if State.fly then
             local hrp = getHRP()
             local camera = Workspace.CurrentCamera
-            if hrp and camera and flyVelocity and flyGyro then
+            if hrp and not (flyVelocity and flyVelocity.Parent and flyGyro and flyGyro.Parent) then
+                stopFly()
+                createFly(hrp)
+            end
+            if hrp and camera and flyVelocity and flyVelocity.Parent and flyGyro and flyGyro.Parent then
                 local dir = Vector3.new(0, 0, 0)
                 if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir += camera.CFrame.LookVector end
                 if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir -= camera.CFrame.LookVector end
