@@ -661,9 +661,14 @@ for index, name in ipairs(PageOrder) do
     corner(badge, 8)
     local badgeStroke = stroke(badge, Theme.stroke, 1, 1)
 
-    local icon = iconHome(badge)
-    if name == "Scripts" then icon = iconScripts(badge) end
-    if name == "Settings" then icon = iconSettings(badge) end
+    local icon
+    if name == "Home" then
+        icon = iconHome(badge)
+    elseif name == "Scripts" then
+        icon = iconScripts(badge)
+    else
+        icon = iconSettings(badge)
+    end
 
     local label = new("TextLabel", {
         Size = UDim2.new(1, -50, 1, 0),
