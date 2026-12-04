@@ -1495,6 +1495,7 @@ local tpTitle = new("TextLabel", {
     TextXAlignment = Enum.TextXAlignment.Left,
     Text = "TELEPORTS",
 }, utilityCard)
+local teleportItems = { tpTitle }
 utilityY += 26
 
 for index, spot in ipairs(teleports) do
@@ -1512,6 +1513,7 @@ for index, spot in ipairs(teleports) do
         ClipsDescendants = true,
     }, utilityCard)
     corner(button, 8)
+    table.insert(teleportItems, button)
     button.MouseEnter:Connect(function()
         play(button, 0.15, { BackgroundColor3 = Theme.deep })
     end)
@@ -1532,10 +1534,12 @@ for index, spot in ipairs(teleports) do
 end
 utilityY += math.ceil(#teleports / 2) * 40 + 2
 
-addButton(utilityCard, utilityY, "Rejoin Server", Theme.panel2, function()
+local rejoinButton = addButton(utilityCard, utilityY, "Rejoin Server", Theme.panel2, function()
     TeleportService:Teleport(game.PlaceId, LocalPlayer)
 end)
 utilityY += 52
+local rejoinRow = rejoinButton.Parent
+local utilityFullHeight = utilityY
 utilityCard:SetAttribute("height", utilityY)
 finishGroup(utilityCard)
 
@@ -2000,6 +2004,9 @@ local function applyGame()
         slapMovementCard.Visible = true
         slapCombatLabel.Visible = true
         slapCombatCard.Visible = true
+        for _, obj in ipairs(teleportItems) do obj.Visible = true end
+        rejoinRow.Position = UDim2.fromOffset(0, 200)
+        utilityCard.Size = UDim2.new(1, 0, 0, utilityFullHeight)
         ScriptInner.Size = UDim2.new(1, 0, 0, slapCanvasHeight)
         ScriptScroll.CanvasSize = UDim2.new(0, 0, 0, slapCanvasHeight)
     else
@@ -2016,11 +2023,14 @@ local function applyGame()
         utilityLabel.Visible = true
         utilityCard.Visible = true
         EmptyState.Visible = false
+        for _, obj in ipairs(teleportItems) do obj.Visible = false end
+        rejoinRow.Position = UDim2.fromOffset(0, 92)
+        utilityCard.Size = UDim2.new(1, 0, 0, 144)
         visualLabel.Position = UDim2.fromOffset(0, origVisualLabelY - combatShift)
         visualCard.Position = UDim2.fromOffset(0, origVisualCardY - combatShift)
         utilityLabel.Position = UDim2.fromOffset(0, origUtilityLabelY - combatShift)
         utilityCard.Position = UDim2.fromOffset(0, origUtilityCardY - combatShift)
-        local canvas = slapCanvas - combatShift
+        local canvas = (origUtilityCardY - combatShift) + 144 + 12
         ScriptInner.Size = UDim2.new(1, 0, 0, canvas)
         ScriptScroll.CanvasSize = UDim2.new(0, 0, 0, canvas)
     end
