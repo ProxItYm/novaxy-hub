@@ -171,7 +171,18 @@ end
 -- Shell
 --============================================================================
 
+local function killGui(obj)
+    if obj and obj.Parent then
+        pcall(function() obj.Enabled = false end)
+        pcall(function() obj:Destroy() end)
+    end
+end
+
 local function clearOldInterfaces()
+    if env.NovaxyHub and env.NovaxyHub.Gui then
+        killGui(env.NovaxyHub.Gui)
+        env.NovaxyHub.Gui = nil
+    end
     local roots = {}
     local okHui, hui = pcall(function() return gethui and gethui() end)
     if okHui and hui then table.insert(roots, hui) end
@@ -184,8 +195,16 @@ local function clearOldInterfaces()
         if ok and list then
             for _, obj in ipairs(list) do
                 if obj:IsA("ScreenGui") and string.find(obj.Name, "Novaxy", 1, true) then
-                    pcall(function() obj:Destroy() end)
+                    killGui(obj)
                 end
+            end
+        end
+    end
+    local okAll, all = pcall(function() return game:GetDescendants() end)
+    if okAll and all then
+        for _, obj in ipairs(all) do
+            if obj:IsA("ScreenGui") and string.find(obj.Name, "Novaxy", 1, true) then
+                killGui(obj)
             end
         end
     end
@@ -2733,7 +2752,7 @@ local function unload()
     if env.NovaxyHub then env.NovaxyHub = nil end
 end
 
-env.NovaxyHub = { Unload = unload }
+env.NovaxyHub = { Unload = unload, Gui = ScreenGui }
 
 switchPage("Home")
 setOpen(true)
