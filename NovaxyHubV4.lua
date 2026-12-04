@@ -1618,6 +1618,22 @@ slapCombatCard:SetAttribute("height", slapCombatY)
 slapCombatCard.Size = UDim2.new(1, 0, 0, slapCombatY)
 local slapCanvasHeight = slapCombatTop + 22 + slapCombatY + 12
 
+movementLabel.Visible = false
+movementCard.Visible = false
+combatLabel.Visible = false
+combatCard.Visible = false
+visualLabel.Visible = false
+visualCard.Visible = false
+utilityLabel.Visible = false
+utilityCard.Visible = false
+slapMovementLabel.Visible = false
+slapMovementCard.Visible = false
+slapCombatLabel.Visible = false
+slapCombatCard.Visible = false
+EmptyState.Visible = false
+ScriptInner.Size = UDim2.new(1, 0, 0, 200)
+ScriptScroll.CanvasSize = UDim2.new(0, 0, 0, 200)
+
 --============================================================================
 -- Settings page
 --============================================================================
@@ -1877,6 +1893,7 @@ local ClosePick = new("TextButton", {
     BackgroundColor3 = Color3.fromRGB(30, 25, 42),
     AutoButtonColor = false,
     Text = "",
+    Visible = false,
     ZIndex = 64,
 }, HeaderBar)
 corner(ClosePick, 9)
@@ -1893,6 +1910,17 @@ ClosePick.MouseLeave:Connect(function()
     play(cx2, 0.2, { BackgroundColor3 = Theme.sub })
 end)
 ClosePick.MouseButton1Click:Connect(function()
+    if not currentGameId then
+        notify("Select a game", "Pick a game before leaving this menu.", "warn")
+        play(PickerPanel, 0.06, { Position = UDim2.new(0.5, -10, 0.5, 0) })
+        task.delay(0.07, function()
+            play(PickerPanel, 0.06, { Position = UDim2.new(0.5, 10, 0.5, 0) })
+        end)
+        task.delay(0.14, function()
+            play(PickerPanel, 0.12, { Position = UDim2.new(0.5, 0, 0.5, 0) }, Enum.EasingStyle.Back)
+        end)
+        return
+    end
     Picker.Visible = false
 end)
 
@@ -2176,6 +2204,7 @@ end)
 
 openPicker = function()
     SearchBox.Text = ""
+    ClosePick.Visible = currentGameId ~= nil
     Picker.Visible = true
     PickerScale.Scale = 0.96
     play(PickerScale, 0.24, { Scale = 1 }, Enum.EasingStyle.Back)
