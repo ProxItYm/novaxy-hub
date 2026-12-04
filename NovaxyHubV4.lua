@@ -159,17 +159,36 @@ end
 -- Shell
 --============================================================================
 
-local GuiParent = (gethui and gethui()) or LocalPlayer:WaitForChild("PlayerGui")
-local previous = GuiParent:FindFirstChild("NovaxyHub")
-if previous then
-    previous:Destroy()
+local function clearOldInterfaces()
+    local roots = {}
+    local okHui, hui = pcall(function() return gethui and gethui() end)
+    if okHui and hui then table.insert(roots, hui) end
+    local okPg, pg = pcall(function() return LocalPlayer:FindFirstChildOfClass("PlayerGui") end)
+    if okPg and pg then table.insert(roots, pg) end
+    local okCore, core = pcall(function() return game:GetService("CoreGui") end)
+    if okCore and core then table.insert(roots, core) end
+    for _, root in ipairs(roots) do
+        local ok, list = pcall(function() return root:GetDescendants() end)
+        if ok and list then
+            for _, obj in ipairs(list) do
+                if obj:IsA("ScreenGui") and string.find(obj.Name, "Novaxy", 1, true) then
+                    pcall(function() obj:Destroy() end)
+                end
+            end
+        end
+    end
 end
+
+clearOldInterfaces()
+
+local GuiParent = (gethui and gethui()) or LocalPlayer:WaitForChild("PlayerGui")
 
 local ScreenGui = new("ScreenGui", {
     Name = "NovaxyHub",
     ResetOnSpawn = false,
     IgnoreGuiInset = true,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    DisplayOrder = 999,
 }, GuiParent)
 
 local Window = new("Frame", {
