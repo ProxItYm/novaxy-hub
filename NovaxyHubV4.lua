@@ -441,6 +441,8 @@ local Nav = {}
 local PageOrder = { "Home", "Scripts", "Settings" }
 local currentPage = nil
 local currentIndex = 0
+local currentGameId = nil
+local openPicker
 
 local function tintIcon(parts, color)
     for _, part in ipairs(parts) do
@@ -576,6 +578,33 @@ local PageSubtitle = new("TextLabel", {
     Text = "Welcome to NovaxyHub",
 }, Content)
 
+local gameChip = new("TextButton", {
+    Name = "GameChip",
+    Size = UDim2.fromOffset(170, 24),
+    Position = UDim2.new(1, -190, 0, 12),
+    BackgroundColor3 = Theme.panel,
+    AutoButtonColor = false,
+    Font = Enum.Font.GothamMedium,
+    TextSize = 10,
+    TextColor3 = Theme.sub,
+    Text = "Game: none",
+    ZIndex = 4,
+}, Content)
+corner(gameChip, 7)
+stroke(gameChip, Theme.stroke, 1, 0.3)
+gameChip.MouseEnter:Connect(function()
+    play(gameChip, 0.15, { BackgroundColor3 = Theme.panel2, TextColor3 = Theme.text })
+    play(gameChip:FindFirstChildOfClass("UIStroke"), 0.15, { Color = Theme.accent, Transparency = 0.4 })
+end)
+gameChip.MouseLeave:Connect(function()
+    play(gameChip, 0.2, { BackgroundColor3 = Theme.panel, TextColor3 = Theme.sub })
+    play(gameChip:FindFirstChildOfClass("UIStroke"), 0.2, { Color = Theme.stroke, Transparency = 0.3 })
+end)
+gameChip.MouseButton1Down:Connect(function(input) ripple(gameChip, input) end)
+gameChip.MouseButton1Click:Connect(function()
+    if openPicker then openPicker() end
+end)
+
 local PageHost = new("Frame", {
     Size = UDim2.new(1, -40, 1, -74),
     Position = UDim2.fromOffset(20, 58),
@@ -633,7 +662,7 @@ local function switchPage(name)
     PageTitle.Text = name
     PageSubtitle.Text = ({
         Home = "Welcome to NovaxyHub",
-        Scripts = "Slap Battles feature set",
+        Scripts = (currentGameId == "universal" and "Universal feature set") or "Slap Battles feature set",
         Settings = "Interface and session controls",
     })[name] or ""
 end
@@ -715,7 +744,7 @@ local StatusLine = new("TextLabel", {
     TextColor3 = Theme.dim,
     TextXAlignment = Enum.TextXAlignment.Left,
     TextTruncate = Enum.TextTruncate.AtEnd,
-    Text = "Connected · Slap Battles",
+    Text = "No game selected",
 }, Sidebar)
 new("Frame", {
     Size = UDim2.fromOffset(5, 5),
@@ -1295,7 +1324,8 @@ local ScriptInner = new("Frame", {
 local scriptY = 0
 
 local function group(title)
-    new("TextLabel", {
+    local label = new("TextLabel", {
+        Name = title .. "Label",
         Size = UDim2.new(1, 0, 0, 18),
         Position = UDim2.fromOffset(0, scriptY),
         BackgroundTransparency = 1,
@@ -1306,6 +1336,7 @@ local function group(title)
         Text = string.upper(title),
     }, ScriptInner)
     local card = new("Frame", {
+        Name = title .. "Card",
         Size = UDim2.new(1, 0, 0, 0),
         Position = UDim2.fromOffset(0, scriptY + 22),
         BackgroundColor3 = Theme.panel,
@@ -1313,7 +1344,7 @@ local function group(title)
     }, ScriptInner)
     corner(card, 12)
     stroke(card, Theme.stroke, 1)
-    return card
+    return card, label
 end
 
 local function finishGroup(card)
@@ -1321,7 +1352,7 @@ local function finishGroup(card)
     scriptY = card.Position.Y.Offset + card.Size.Y.Offset + 12
 end
 
-local movementCard = group("Movement")
+local movementCard, movementLabel = group("Movement")
 local movementY = 0
 addSlider(movementCard, movementY, "Walk Speed", "walkSpeed", 16, 250, function(v)
     local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
@@ -1344,7 +1375,7 @@ movementY += 56
 movementCard:SetAttribute("height", movementY)
 finishGroup(movementCard)
 
-local combatCard = group("Combat")
+local combatCard, combatLabel = group("Combat")
 local combatY = 0
 addToggle(combatCard, combatY, "Slap Aura", "Pings the slap remote at players in range.", "slapAura")
 combatY += 46
@@ -1353,7 +1384,7 @@ combatY += 56
 combatCard:SetAttribute("height", combatY)
 finishGroup(combatCard)
 
-local visualCard = group("Visuals")
+local visualCard, visualLabel = group("Visuals")
 local visualY = 0
 addToggle(visualCard, visualY, "Player ESP", "Highlights players through walls.", "esp", function(on)
     if Handlers.esp then Handlers.esp(on) end
@@ -1362,7 +1393,7 @@ visualY += 46
 visualCard:SetAttribute("height", visualY)
 finishGroup(visualCard)
 
-local utilityCard = group("Utility")
+local utilityCard, utilityLabel = group("Utility")
 local utilityY = 0
 addToggle(utilityCard, utilityY, "Noclip", "Passes through walls.", "noclip", function(on)
     if Handlers.noclip then Handlers.noclip(on) end
@@ -1434,6 +1465,13 @@ finishGroup(utilityCard)
 
 ScriptInner.Size = UDim2.new(1, 0, 0, scriptY)
 ScriptScroll.CanvasSize = UDim2.new(0, 0, 0, scriptY)
+
+local origVisualLabelY = visualLabel.Position.Y.Offset
+local origVisualCardY = visualCard.Position.Y.Offset
+local origUtilityLabelY = utilityLabel.Position.Y.Offset
+local origUtilityCardY = utilityCard.Position.Y.Offset
+local combatShift = origVisualLabelY - combatLabel.Position.Y.Offset
+local slapCanvas = scriptY
 
 --============================================================================
 -- Settings page
@@ -1550,6 +1588,227 @@ settingsDone(aboutCard)
 
 SettingsInner.Size = UDim2.new(1, 0, 0, settingsY)
 SettingsScroll.CanvasSize = UDim2.new(0, 0, 0, settingsY)
+
+--============================================================================
+-- Game picker
+--============================================================================
+
+local GAMES = {
+    {
+        id = "slap",
+        name = "Slap Battles",
+        blurb = "Aura, island teleports and the combat toolkit.",
+        mark = "SB",
+        color = Color3.fromRGB(150, 66, 235),
+    },
+    {
+        id = "universal",
+        name = "Universal",
+        blurb = "Movement, ESP and utility for any Roblox game.",
+        mark = "U",
+        color = Color3.fromRGB(58, 96, 225),
+    },
+}
+
+local Picker = new("Frame", {
+    Name = "GamePicker",
+    Size = UDim2.fromScale(1, 1),
+    BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+    BackgroundTransparency = 0.5,
+    BorderSizePixel = 0,
+    Visible = false,
+    ZIndex = 60,
+}, Stage)
+
+new("TextButton", {
+    Size = UDim2.fromScale(1, 1),
+    BackgroundTransparency = 1,
+    Text = "",
+    ZIndex = 61,
+}, Picker)
+
+local PickerPanel = new("Frame", {
+    Name = "GamePickerPanel",
+    Size = UDim2.fromOffset(620, 320),
+    Position = UDim2.new(0.5, 0, 0.5, 0),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    BackgroundColor3 = Theme.panel,
+    BorderSizePixel = 0,
+    ZIndex = 62,
+}, Picker)
+corner(PickerPanel, 16)
+stroke(PickerPanel, Theme.accent, 1, 0.6)
+local PickerScale = new("UIScale", { Scale = 1 }, PickerPanel)
+
+new("TextLabel", {
+    Size = UDim2.fromOffset(320, 24),
+    Position = UDim2.fromOffset(22, 16),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.GothamBold,
+    TextSize = 16,
+    TextColor3 = Theme.text,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    Text = "Select a game",
+    ZIndex = 63,
+}, PickerPanel)
+new("TextLabel", {
+    Size = UDim2.fromOffset(520, 16),
+    Position = UDim2.fromOffset(22, 44),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.Gotham,
+    TextSize = 10,
+    TextColor3 = Theme.dim,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    Text = "Pick the game you want scripts for.",
+    ZIndex = 63,
+}, PickerPanel)
+
+local CancelPick = new("TextButton", {
+    Size = UDim2.fromOffset(90, 28),
+    Position = UDim2.new(1, -112, 1, -42),
+    BackgroundColor3 = Theme.panel2,
+    AutoButtonColor = false,
+    Font = Enum.Font.GothamMedium,
+    TextSize = 11,
+    TextColor3 = Theme.sub,
+    Text = "Cancel",
+    Visible = false,
+    ZIndex = 63,
+}, PickerPanel)
+corner(CancelPick, 7)
+CancelPick.MouseEnter:Connect(function()
+    play(CancelPick, 0.15, { BackgroundColor3 = Theme.deep, TextColor3 = Theme.text })
+end)
+CancelPick.MouseLeave:Connect(function()
+    play(CancelPick, 0.2, { BackgroundColor3 = Theme.panel2, TextColor3 = Theme.sub })
+end)
+CancelPick.MouseButton1Click:Connect(function()
+    if currentGameId then
+        Picker.Visible = false
+    end
+end)
+
+local function applyGame()
+    local chosen
+    for _, entry in ipairs(GAMES) do
+        if entry.id == currentGameId then chosen = entry end
+    end
+    if not chosen then return end
+    local slap = chosen.id == "slap"
+    local shift = slap and 0 or combatShift
+    combatLabel.Visible = slap
+    combatCard.Visible = slap
+    visualLabel.Position = UDim2.fromOffset(0, origVisualLabelY - shift)
+    visualCard.Position = UDim2.fromOffset(0, origVisualCardY - shift)
+    utilityLabel.Position = UDim2.fromOffset(0, origUtilityLabelY - shift)
+    utilityCard.Position = UDim2.fromOffset(0, origUtilityCardY - shift)
+    local canvas = slapCanvas - shift
+    ScriptInner.Size = UDim2.new(1, 0, 0, canvas)
+    ScriptScroll.CanvasSize = UDim2.new(0, 0, 0, canvas)
+    gameChip.Text = "Game: " .. chosen.name
+    StatusLine.Text = "Connected · " .. chosen.name
+end
+
+local function chooseGame(id)
+    currentGameId = id
+    applyGame()
+    Picker.Visible = false
+    switchPage("Scripts")
+end
+
+for index, entry in ipairs(GAMES) do
+    local cardX = 22 + (index - 1) * 300
+    local card = new("Frame", {
+        Name = "GameCard_" .. entry.id,
+        Size = UDim2.fromOffset(280, 190),
+        Position = UDim2.fromOffset(cardX, 80),
+        BackgroundColor3 = Theme.panel2,
+        BorderSizePixel = 0,
+        ClipsDescendants = true,
+        ZIndex = 63,
+    }, PickerPanel)
+    corner(card, 12)
+    local cardStroke = stroke(card, Theme.stroke, 1)
+
+    local head = new("Frame", {
+        Size = UDim2.new(1, 0, 0, 66),
+        BackgroundColor3 = entry.color,
+        BorderSizePixel = 0,
+        ZIndex = 63,
+    }, card)
+    new("UIGradient", {
+        Color = ColorSequence.new(entry.color, Color3.fromRGB(26, 16, 44)),
+        Rotation = 30,
+    }, head)
+    new("TextLabel", {
+        Size = UDim2.new(1, -24, 1, 0),
+        Position = UDim2.fromOffset(14, 0),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        TextSize = 22,
+        TextColor3 = Theme.text,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Text = entry.mark,
+        ZIndex = 64,
+    }, head)
+
+    new("TextLabel", {
+        Size = UDim2.new(1, -24, 0, 18),
+        Position = UDim2.fromOffset(12, 74),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        TextSize = 13,
+        TextColor3 = Theme.text,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        Text = entry.name,
+        ZIndex = 64,
+    }, card)
+    new("TextLabel", {
+        Size = UDim2.new(1, -24, 0, 28),
+        Position = UDim2.fromOffset(12, 96),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.Gotham,
+        TextSize = 10,
+        TextColor3 = Theme.sub,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Top,
+        TextWrapped = true,
+        Text = entry.blurb,
+        ZIndex = 64,
+    }, card)
+
+    local use = new("TextButton", {
+        Name = "Use_" .. entry.id,
+        Size = UDim2.new(1, -24, 0, 34),
+        Position = UDim2.fromOffset(12, 146),
+        BackgroundColor3 = Theme.deep,
+        AutoButtonColor = false,
+        Font = Enum.Font.GothamBold,
+        TextSize = 11,
+        TextColor3 = Theme.text,
+        Text = "Use " .. entry.name,
+        ClipsDescendants = true,
+        ZIndex = 64,
+    }, card)
+    corner(use, 8)
+    use.MouseEnter:Connect(function()
+        play(use, 0.15, { BackgroundColor3 = entry.color })
+        play(cardStroke, 0.15, { Color = entry.color, Transparency = 0.3 })
+    end)
+    use.MouseLeave:Connect(function()
+        play(use, 0.2, { BackgroundColor3 = Theme.deep })
+        play(cardStroke, 0.2, { Color = Theme.stroke, Transparency = 0 })
+    end)
+    use.MouseButton1Down:Connect(function(input) ripple(use, input) end)
+    use.MouseButton1Click:Connect(function() chooseGame(entry.id) end)
+end
+
+openPicker = function()
+    CancelPick.Visible = currentGameId ~= nil
+    Picker.Visible = true
+    PickerScale.Scale = 0.94
+    play(PickerScale, 0.28, { Scale = 1 }, Enum.EasingStyle.Back)
+end
 
 --============================================================================
 -- Features
@@ -2048,5 +2307,6 @@ env.NovaxyHub = { Unload = unload }
 
 switchPage("Home")
 setOpen(true)
+openPicker()
 
 print("[NovaxyHub] ready")
