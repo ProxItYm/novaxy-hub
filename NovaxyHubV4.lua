@@ -662,7 +662,7 @@ local function switchPage(name)
     PageTitle.Text = name
     PageSubtitle.Text = ({
         Home = "Welcome to NovaxyHub",
-        Scripts = (currentGameId == "universal" and "Universal feature set") or "Slap Battles feature set",
+        Scripts = (currentGameId == "universal" and "Universal feature set") or "Slap Battles scripts",
         Settings = "Interface and session controls",
     })[name] or ""
 end
@@ -1473,6 +1473,39 @@ local origUtilityCardY = utilityCard.Position.Y.Offset
 local combatShift = origVisualLabelY - combatLabel.Position.Y.Offset
 local slapCanvas = scriptY
 
+local EmptyState = new("Frame", {
+    Name = "EmptyState",
+    Size = UDim2.new(1, 0, 0, 170),
+    Position = UDim2.fromOffset(0, 18),
+    BackgroundColor3 = Theme.panel,
+    BorderSizePixel = 0,
+    Visible = false,
+}, ScriptInner)
+corner(EmptyState, 12)
+stroke(EmptyState, Theme.stroke, 1)
+new("TextLabel", {
+    Size = UDim2.new(1, -40, 0, 24),
+    Position = UDim2.fromOffset(20, 46),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.GothamBold,
+    TextSize = 16,
+    TextColor3 = Theme.text,
+    TextXAlignment = Enum.TextXAlignment.Center,
+    Text = "No scripts yet",
+}, EmptyState)
+new("TextLabel", {
+    Size = UDim2.new(1, -60, 0, 40),
+    Position = UDim2.fromOffset(30, 78),
+    BackgroundTransparency = 1,
+    Font = Enum.Font.Gotham,
+    TextSize = 11,
+    TextColor3 = Theme.sub,
+    TextXAlignment = Enum.TextXAlignment.Center,
+    TextYAlignment = Enum.TextYAlignment.Top,
+    TextWrapped = true,
+    Text = "The Slap Battles set is empty. Tell mariel which scripts to add.",
+}, EmptyState)
+
 --============================================================================
 -- Settings page
 --============================================================================
@@ -1801,16 +1834,36 @@ local function applyGame()
     end
     if not chosen then return end
     local slap = chosen.id == "slap"
-    local shift = slap and 0 or combatShift
-    combatLabel.Visible = slap
-    combatCard.Visible = slap
-    visualLabel.Position = UDim2.fromOffset(0, origVisualLabelY - shift)
-    visualCard.Position = UDim2.fromOffset(0, origVisualCardY - shift)
-    utilityLabel.Position = UDim2.fromOffset(0, origUtilityLabelY - shift)
-    utilityCard.Position = UDim2.fromOffset(0, origUtilityCardY - shift)
-    local canvas = slapCanvas - shift
-    ScriptInner.Size = UDim2.new(1, 0, 0, canvas)
-    ScriptScroll.CanvasSize = UDim2.new(0, 0, 0, canvas)
+    if slap then
+        movementLabel.Visible = false
+        movementCard.Visible = false
+        combatLabel.Visible = false
+        combatCard.Visible = false
+        visualLabel.Visible = false
+        visualCard.Visible = false
+        utilityLabel.Visible = false
+        utilityCard.Visible = false
+        EmptyState.Visible = true
+        ScriptInner.Size = UDim2.new(1, 0, 0, 200)
+        ScriptScroll.CanvasSize = UDim2.new(0, 0, 0, 200)
+    else
+        movementLabel.Visible = true
+        movementCard.Visible = true
+        combatLabel.Visible = false
+        combatCard.Visible = false
+        visualLabel.Visible = true
+        visualCard.Visible = true
+        utilityLabel.Visible = true
+        utilityCard.Visible = true
+        EmptyState.Visible = false
+        visualLabel.Position = UDim2.fromOffset(0, origVisualLabelY - combatShift)
+        visualCard.Position = UDim2.fromOffset(0, origVisualCardY - combatShift)
+        utilityLabel.Position = UDim2.fromOffset(0, origUtilityLabelY - combatShift)
+        utilityCard.Position = UDim2.fromOffset(0, origUtilityCardY - combatShift)
+        local canvas = slapCanvas - combatShift
+        ScriptInner.Size = UDim2.new(1, 0, 0, canvas)
+        ScriptScroll.CanvasSize = UDim2.new(0, 0, 0, canvas)
+    end
     gameChip.Text = "Game: " .. chosen.name
     StatusLine.Text = "Connected · " .. chosen.name
 end
