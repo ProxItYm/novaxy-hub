@@ -1720,18 +1720,8 @@ SettingsScroll.CanvasSize = UDim2.new(0, 0, 0, settingsY)
 --============================================================================
 
 local GAMES = {
-    { id = "slap", name = "Slap Battles", sub = "15 features", mark = "SB", color = Color3.fromRGB(150, 66, 235), available = true, artId = 2380077519 },
+    { id = "slap", name = "Slap Battles", sub = "6 features", mark = "SB", color = Color3.fromRGB(150, 66, 235), available = true, artId = 2380077519 },
     { id = "universal", name = "Universal", sub = "8 features", mark = "U", color = Color3.fromRGB(58, 96, 225), available = true },
-    { name = "Blox Fruits", sub = "Coming soon", mark = "BF", color = Color3.fromRGB(120, 60, 200), artId = 994732206 },
-    { name = "Pet Simulator 99", sub = "Coming soon", mark = "PS", color = Color3.fromRGB(140, 80, 220), artId = 3317771874 },
-    { name = "Da Hood", sub = "Coming soon", mark = "DH", color = Color3.fromRGB(160, 55, 70), artId = 1008451066 },
-    { name = "Jailbreak", sub = "Coming soon", mark = "JB", color = Color3.fromRGB(200, 120, 60), artId = 245662005 },
-    { name = "MM2", sub = "Coming soon", mark = "MM", color = Color3.fromRGB(110, 90, 220), artId = 66654135 },
-    { name = "Arsenal", sub = "Coming soon", mark = "AR", color = Color3.fromRGB(70, 110, 220), artId = 111958650 },
-    { name = "Sol's RNG", sub = "Coming soon", mark = "SR", color = Color3.fromRGB(140, 70, 230), artId = 5361032378 },
-    { name = "Blade Ball", sub = "Coming soon", mark = "BB", color = Color3.fromRGB(190, 45, 80), artId = 4777817887 },
-    { name = "Tower Defense X", sub = "Coming soon", mark = "TD", color = Color3.fromRGB(60, 140, 150), artId = 3541611379 },
-    { name = "Doors", sub = "Coming soon", mark = "DR", color = Color3.fromRGB(90, 90, 120), artId = 2440500124 },
 }
 
 local Picker = new("Frame", {
@@ -1909,19 +1899,26 @@ local GridInner = new("Frame", {
 local cards = {}
 
 local function layoutCards()
-    local visible = 0
+    local shown = {}
     for _, entry in ipairs(cards) do
         if entry.card.Visible then
-            local col = visible % 3
-            local row = math.floor(visible / 3)
-            entry.card.Position = UDim2.fromOffset(col * 236, row * 116)
-            visible += 1
+            table.insert(shown, entry)
         end
     end
-    local rows = math.ceil(visible / 3)
+    local rows = math.ceil(#shown / 3)
     local height = math.max(rows * 116 - 12, 0)
-    GridInner.Size = UDim2.new(1, 0, 0, height)
-    GridScroll.CanvasSize = UDim2.new(0, 0, 0, height)
+    local baseY = math.max((358 - height) / 2, 0)
+    for row = 0, rows - 1 do
+        local count = math.min(3, #shown - row * 3)
+        local total = count * 224 + (count - 1) * 12
+        local startX = (708 - total) / 2
+        for i = 1, count do
+            local entry = shown[row * 3 + i]
+            entry.card.Position = UDim2.fromOffset(startX + (i - 1) * 236, baseY + row * 116)
+        end
+    end
+    GridInner.Size = UDim2.new(1, 0, 0, math.max(358, height))
+    GridScroll.CanvasSize = UDim2.new(0, 0, 0, math.max(358, height))
 end
 
 local function applyGame()
@@ -1998,6 +1995,7 @@ for index, entry in ipairs(GAMES) do
         AutoButtonColor = false,
         Text = "",
         ClipsDescendants = true,
+        Visible = true,
         ZIndex = 63,
     }, GridInner)
     corner(card, 12)
