@@ -1720,18 +1720,18 @@ SettingsScroll.CanvasSize = UDim2.new(0, 0, 0, settingsY)
 --============================================================================
 
 local GAMES = {
-    { id = "slap", name = "Slap Battles", sub = "15 features", mark = "SB", color = Color3.fromRGB(150, 66, 235), available = true, placeId = 6403373529 },
+    { id = "slap", name = "Slap Battles", sub = "15 features", mark = "SB", color = Color3.fromRGB(150, 66, 235), available = true, artId = 2380077519 },
     { id = "universal", name = "Universal", sub = "8 features", mark = "U", color = Color3.fromRGB(58, 96, 225), available = true },
-    { name = "Blox Fruits", sub = "Coming soon", mark = "BF", color = Color3.fromRGB(120, 60, 200) },
-    { name = "Pet Simulator 99", sub = "Coming soon", mark = "PS", color = Color3.fromRGB(140, 80, 220) },
-    { name = "Da Hood", sub = "Coming soon", mark = "DH", color = Color3.fromRGB(160, 55, 70) },
-    { name = "Jailbreak", sub = "Coming soon", mark = "JB", color = Color3.fromRGB(200, 120, 60) },
-    { name = "MM2", sub = "Coming soon", mark = "MM", color = Color3.fromRGB(110, 90, 220) },
-    { name = "Arsenal", sub = "Coming soon", mark = "AR", color = Color3.fromRGB(70, 110, 220) },
-    { name = "Sol's RNG", sub = "Coming soon", mark = "SR", color = Color3.fromRGB(140, 70, 230) },
-    { name = "Blade Ball", sub = "Coming soon", mark = "BB", color = Color3.fromRGB(190, 45, 80) },
-    { name = "Tower Defense X", sub = "Coming soon", mark = "TD", color = Color3.fromRGB(60, 140, 150) },
-    { name = "Doors", sub = "Coming soon", mark = "DR", color = Color3.fromRGB(90, 90, 120) },
+    { name = "Blox Fruits", sub = "Coming soon", mark = "BF", color = Color3.fromRGB(120, 60, 200), artId = 994732206 },
+    { name = "Pet Simulator 99", sub = "Coming soon", mark = "PS", color = Color3.fromRGB(140, 80, 220), artId = 3317771874 },
+    { name = "Da Hood", sub = "Coming soon", mark = "DH", color = Color3.fromRGB(160, 55, 70), artId = 1008451066 },
+    { name = "Jailbreak", sub = "Coming soon", mark = "JB", color = Color3.fromRGB(200, 120, 60), artId = 245662005 },
+    { name = "MM2", sub = "Coming soon", mark = "MM", color = Color3.fromRGB(110, 90, 220), artId = 66654135 },
+    { name = "Arsenal", sub = "Coming soon", mark = "AR", color = Color3.fromRGB(70, 110, 220), artId = 111958650 },
+    { name = "Sol's RNG", sub = "Coming soon", mark = "SR", color = Color3.fromRGB(140, 70, 230), artId = 5361032378 },
+    { name = "Blade Ball", sub = "Coming soon", mark = "BB", color = Color3.fromRGB(190, 45, 80), artId = 4777817887 },
+    { name = "Tower Defense X", sub = "Coming soon", mark = "TD", color = Color3.fromRGB(60, 140, 150), artId = 3541611379 },
+    { name = "Doors", sub = "Coming soon", mark = "DR", color = Color3.fromRGB(90, 90, 120), artId = 2440500124 },
 }
 
 local Picker = new("Frame", {
@@ -2004,28 +2004,47 @@ for index, entry in ipairs(GAMES) do
     local cardStroke = stroke(card, Color3.fromRGB(52, 46, 70), 1, entry.available and 0.15 or 0.6)
     new("UIGradient", { Color = ColorSequence.new(entry.color, Color3.fromRGB(12, 10, 18)), Rotation = 25 }, card)
 
-    local orb = new("Frame", {
-        Size = UDim2.fromOffset(150, 150),
-        Position = UDim2.fromOffset(110, -40),
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.94,
-        BorderSizePixel = 0,
-        ZIndex = 63,
-    }, card)
-    corner(orb, 75)
+    if entry.artId then
+        local art = new("ImageLabel", {
+            Name = "GameArt",
+            Size = UDim2.fromScale(1, 1),
+            BackgroundTransparency = 1,
+            Image = string.format("rbxthumb://type=GameIcon&id=%d&w=256&h=256", entry.artId),
+            ScaleType = Enum.ScaleType.Crop,
+            ZIndex = 62,
+        }, card)
+        new("UIGradient", {
+            Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.05),
+                NumberSequenceKeypoint.new(0.55, 0.2),
+                NumberSequenceKeypoint.new(1, 0.9),
+            }),
+            Rotation = 90,
+        }, art)
+    else
+        local orb = new("Frame", {
+            Size = UDim2.fromOffset(150, 150),
+            Position = UDim2.fromOffset(110, -40),
+            BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+            BackgroundTransparency = 0.94,
+            BorderSizePixel = 0,
+            ZIndex = 63,
+        }, card)
+        corner(orb, 75)
 
-    new("TextLabel", {
-        Size = UDim2.fromOffset(90, 60),
-        Position = UDim2.new(1, -100, 0, 18),
-        BackgroundTransparency = 1,
-        Font = Enum.Font.GothamBold,
-        TextSize = 40,
-        TextColor3 = Color3.fromRGB(255, 255, 255),
-        TextTransparency = 0.82,
-        TextXAlignment = Enum.TextXAlignment.Right,
-        Text = entry.mark or "?",
-        ZIndex = 63,
-    }, card)
+        new("TextLabel", {
+            Size = UDim2.fromOffset(90, 60),
+            Position = UDim2.new(1, -100, 0, 18),
+            BackgroundTransparency = 1,
+            Font = Enum.Font.GothamBlack,
+            TextSize = 40,
+            TextColor3 = Color3.fromRGB(255, 255, 255),
+            TextTransparency = 0.82,
+            TextXAlignment = Enum.TextXAlignment.Right,
+            Text = entry.mark or "?",
+            ZIndex = 63,
+        }, card)
+    end
 
     local shade = new("Frame", {
         Size = UDim2.fromScale(1, 1),
@@ -2036,29 +2055,11 @@ for index, entry in ipairs(GAMES) do
     new("UIGradient", {
         Transparency = NumberSequence.new({
             NumberSequenceKeypoint.new(0, 1),
-            NumberSequenceKeypoint.new(0.55, 0.85),
-            NumberSequenceKeypoint.new(1, 0.35),
+            NumberSequenceKeypoint.new(0.45, 0.85),
+            NumberSequenceKeypoint.new(1, 0.3),
         }),
         Rotation = 90,
     }, shade)
-
-    if entry.placeId then
-        local thumb = new("ImageLabel", {
-            Size = UDim2.fromOffset(104, 104),
-            Position = UDim2.new(1, -112, 0, -2),
-            BackgroundTransparency = 1,
-            Image = string.format("rbxthumb://type=GameIcon&id=%d&w=150&h=150", entry.placeId),
-            ZIndex = 63,
-        }, card)
-        new("UIGradient", {
-            Transparency = NumberSequence.new({
-                NumberSequenceKeypoint.new(0, 0.05),
-                NumberSequenceKeypoint.new(0.6, 0.25),
-                NumberSequenceKeypoint.new(1, 1),
-            }),
-            Rotation = 90,
-        }, thumb)
-    end
 
     local sheen = new("Frame", {
         Size = UDim2.fromOffset(46, 240),
