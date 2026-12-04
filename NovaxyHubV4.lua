@@ -23,12 +23,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
-local Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
 local TeleportService = game:GetService("TeleportService")
 
 local LocalPlayer = Players.LocalPlayer
 local env = (getgenv and getgenv()) or _G
+
+local WINDOW_W, WINDOW_H = 672, 430
+local STAGE_SCALE = 0.86
 
 if env.NovaxyHub and env.NovaxyHub.Unload then
     pcall(env.NovaxyHub.Unload)
@@ -139,7 +141,6 @@ local State = {
     antiVoid = false,
     slapAura = false,
     auraRange = 20,
-    blur = true,
     uiScale = 1,
     uiScalePercent = 100,
 }
@@ -172,7 +173,7 @@ local ScreenGui = new("ScreenGui", {
 }, GuiParent)
 
 local Window = new("Frame", {
-    Size = UDim2.fromOffset(780, 500),
+    Size = UDim2.fromOffset(WINDOW_W, WINDOW_H),
     Position = UDim2.new(0.5, 0, 0.5, 0),
     AnchorPoint = Vector2.new(0.5, 0.5),
     BackgroundColor3 = Theme.bg,
@@ -185,12 +186,20 @@ local WindowStroke = stroke(Window, Theme.stroke, 1)
 
 local WinScale = new("UIScale", { Scale = 1 }, Window)
 
+local Stage = new("Frame", {
+    Size = UDim2.fromOffset(780, 500),
+    Position = UDim2.new(0.5, 0, 0, 0),
+    AnchorPoint = Vector2.new(0.5, 0),
+    BackgroundTransparency = 1,
+}, Window)
+local StageScale = new("UIScale", { Scale = STAGE_SCALE }, Stage)
+
 local Backdrop = new("Frame", {
     Size = UDim2.fromScale(1, 1),
     BackgroundColor3 = Theme.bg2,
     BorderSizePixel = 0,
     ZIndex = 0,
-}, Window)
+}, Stage)
 corner(Backdrop, 16)
 new("UIGradient", {
     Color = ColorSequence.new({
@@ -208,7 +217,7 @@ local GlowOne = new("Frame", {
     BackgroundTransparency = 0.9,
     BorderSizePixel = 0,
     ZIndex = 0,
-}, Window)
+}, Stage)
 corner(GlowOne, 120)
 
 local GlowTwo = new("Frame", {
@@ -218,7 +227,7 @@ local GlowTwo = new("Frame", {
     BackgroundTransparency = 0.97,
     BorderSizePixel = 0,
     ZIndex = 0,
-}, Window)
+}, Stage)
 corner(GlowTwo, 160)
 
 --============================================================================
@@ -229,7 +238,7 @@ local Header = new("Frame", {
     Size = UDim2.new(1, 0, 0, 58),
     BackgroundTransparency = 1,
     ZIndex = 3,
-}, Window)
+}, Stage)
 new("Frame", {
     Size = UDim2.new(1, 0, 0, 1),
     Position = UDim2.new(0, 0, 1, -1),
@@ -337,7 +346,7 @@ local Body = new("Frame", {
     Position = UDim2.fromOffset(0, 58),
     BackgroundTransparency = 1,
     ZIndex = 1,
-}, Window)
+}, Stage)
 
 local Sidebar = new("Frame", {
     Size = UDim2.new(0, 190, 1, 0),
@@ -1458,11 +1467,6 @@ addSlider(interfaceCard, interfaceY, "Interface Scale", "uiScalePercent", 85, 12
     end
 end)
 interfaceY += 56
-
-addToggle(interfaceCard, interfaceY, "Background Blur", "Blurs the game behind the window.", "blur", function(on)
-    if Handlers.blur then Handlers.blur(on) end
-end)
-interfaceY += 46
 interfaceCard:SetAttribute("height", interfaceY)
 settingsDone(interfaceCard)
 
@@ -1656,28 +1660,6 @@ Handlers.noclip = function(on)
     savedCollisions = {}
 end
 
-local Blur = new("BlurEffect", { Size = 0, Enabled = false }, Lighting)
-
-local function setBlur(on)
-    if on and State.blur then
-        Blur.Enabled = true
-        play(Blur, 0.3, { Size = 14 })
-    else
-        local tween = play(Blur, 0.22, { Size = 0 })
-        tween.Completed:Connect(function()
-            if Blur.Parent and Blur.Size < 0.2 then
-                Blur.Enabled = false
-            end
-        end)
-    end
-end
-
-Handlers.blur = function(on)
-    if Window.Visible then
-        setBlur(on)
-    end
-end
-
 local slapRemote
 
 local function resolveSlap()
@@ -1727,19 +1709,17 @@ local function setOpen(value)
         collapsed = false
         Body.Visible = true
         Window.AnchorPoint = Vector2.new(0.5, 0.5)
-        Window.Size = UDim2.fromOffset(780, 500)
+        Window.Size = UDim2.fromOffset(WINDOW_W, WINDOW_H)
         Window.Visible = true
         WinScale.Scale = scale * 0.92
         Window.Position = UDim2.new(0.5, 0, 0.5, 16)
         play(WinScale, 0.38, { Scale = scale }, Enum.EasingStyle.Back)
         play(Window, 0.38, { Position = UDim2.new(0.5, 0, 0.5, 0) }, Enum.EasingStyle.Back)
         play(WindowStroke, 0.3, { Transparency = 0 })
-        setBlur(true)
         Pill.Visible = false
     else
         local scale = State.uiScale
         play(WinScale, 0.22, { Scale = scale * 0.94 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-        setBlur(false)
         task.delay(0.22, function()
             if not open then Window.Visible = false end
         end)
@@ -1752,13 +1732,13 @@ end
 local function minimize()
     collapsed = not collapsed
     if collapsed then
-        play(Window, 0.28, { Size = UDim2.fromOffset(780, 58) }, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut)
+        play(Window, 0.28, { Size = UDim2.fromOffset(WINDOW_W, 50) }, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut)
         task.delay(0.18, function()
             if collapsed then Body.Visible = false end
         end)
     else
         Body.Visible = true
-        play(Window, 0.32, { Size = UDim2.fromOffset(780, 500) }, Enum.EasingStyle.Back)
+        play(Window, 0.32, { Size = UDim2.fromOffset(WINDOW_W, WINDOW_H) }, Enum.EasingStyle.Back)
     end
 end
 
@@ -1785,38 +1765,31 @@ Minimize.MouseButton1Down:Connect(function(input) ripple(Minimize, input) end)
 Minimize.MouseButton1Click:Connect(function() minimize() end)
 
 Pill = new("TextButton", {
-    Size = UDim2.fromOffset(152, 42),
-    Position = UDim2.new(1, -172, 1, -64),
-    BackgroundColor3 = Theme.panel,
+    Size = UDim2.fromOffset(56, 56),
+    Position = UDim2.new(1, -80, 1, -84),
+    BackgroundColor3 = Theme.deep,
     AutoButtonColor = false,
     Font = Enum.Font.GothamBold,
-    TextSize = 12,
+    TextSize = 20,
     TextColor3 = Theme.text,
-    Text = "NovaxyHub",
-    TextXAlignment = Enum.TextXAlignment.Left,
+    Text = "N",
     Visible = false,
     ClipsDescendants = true,
     ZIndex = 20,
 }, ScreenGui)
-corner(Pill, 21)
-new("UIPadding", { PaddingLeft = UDim.new(0, 30) }, Pill)
-local PillStroke = stroke(Pill, Theme.accent, 1, 0.5)
+corner(Pill, 28)
+local PillStroke = stroke(Pill, Theme.accent, 1.5, 0.25)
 PillScale = new("UIScale", { Scale = 1 }, Pill)
-local PillDot = new("Frame", {
-    Size = UDim2.fromOffset(8, 8),
-    Position = UDim2.fromOffset(14, 17),
-    BackgroundColor3 = Theme.good,
-    BorderSizePixel = 0,
-}, Pill)
-corner(PillDot, 4)
 
 Pill.MouseEnter:Connect(function()
-    play(Pill, 0.16, { BackgroundColor3 = Theme.panel2 })
-    play(PillStroke, 0.16, { Transparency = 0.15 })
+    play(Pill, 0.16, { BackgroundColor3 = Theme.accent })
+    play(PillStroke, 0.16, { Transparency = 0.1 })
+    play(PillScale, 0.18, { Scale = 1.08 }, Enum.EasingStyle.Back)
 end)
 Pill.MouseLeave:Connect(function()
-    play(Pill, 0.2, { BackgroundColor3 = Theme.panel })
-    play(PillStroke, 0.2, { Transparency = 0.5 })
+    play(Pill, 0.2, { BackgroundColor3 = Theme.deep })
+    play(PillStroke, 0.2, { Transparency = 0.25 })
+    play(PillScale, 0.22, { Scale = 1 }, Enum.EasingStyle.Back)
 end)
 Pill.MouseButton1Down:Connect(function(input) ripple(Pill, input) end)
 Pill.MouseButton1Click:Connect(function() setOpen(true) end)
@@ -1852,8 +1825,8 @@ addConn(UserInputService.InputChanged:Connect(function(input)
     local delta = input.Position - dragStart
     local camera = Workspace.CurrentCamera
     local viewport = camera and camera.ViewportSize or Vector2.new(1920, 1080)
-    local width = 780 * WinScale.Scale
-    local height = 500 * WinScale.Scale
+    local width = WINDOW_W * WinScale.Scale
+    local height = WINDOW_H * WinScale.Scale
     local x = math.clamp(dragOrigin.X + delta.X, 0, math.max(viewport.X - width, 0))
     local y = math.clamp(dragOrigin.Y + delta.Y, 0, math.max(viewport.Y - height, 0))
     Window.Position = UDim2.fromOffset(x, y)
@@ -2035,7 +2008,6 @@ local function unload()
         pcall(function() conn:Disconnect() end)
     end
     table.clear(Connections)
-    if Blur.Parent then Blur:Destroy() end
     ScreenGui:Destroy()
     if env.NovaxyHub then env.NovaxyHub = nil end
 end
