@@ -662,12 +662,18 @@ for index, name in ipairs(PageOrder) do
         if currentPage ~= name then
             play(button, 0.16, { BackgroundColor3 = Theme.panel, BackgroundTransparency = 0.55 })
             play(label, 0.16, { TextColor3 = Theme.text })
+            tintIcon(icon, Theme.text)
+            play(badge, 0.16, { BackgroundColor3 = Theme.deep, BackgroundTransparency = 0.55 })
+            play(badgeStroke, 0.16, { Color = Theme.accent, Transparency = 0.5 })
         end
     end)
     button.MouseLeave:Connect(function()
         if currentPage ~= name then
             play(button, 0.2, { BackgroundTransparency = 1 })
             play(label, 0.2, { TextColor3 = Theme.sub })
+            tintIcon(icon, Theme.dim)
+            play(badge, 0.2, { BackgroundColor3 = Theme.panel2, BackgroundTransparency = 0.4 })
+            play(badgeStroke, 0.2, { Color = Theme.stroke, Transparency = 1 })
         end
     end)
     button.MouseButton1Down:Connect(function(input) ripple(button, input) end)
